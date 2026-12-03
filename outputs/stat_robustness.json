@@ -2,6 +2,18 @@
  "seed": 20260101,
  "boot": 10000,
  "margin_pp": 2.0,
+ "load_info": {
+  "mmlu_check": {
+   "checked": true,
+   "items": 100,
+   "blocks": 20,
+   "single_subject_blocks": 20,
+   "id_contiguous_blocks": 18
+  },
+  "mmlu_unmatched": 0,
+  "mmlu_out_of_order": 2,
+  "unscorable_judged_rows": 0
+ },
  "paired": {
   "hom|or": {
    "n": 532,
@@ -495,6 +507,11 @@
     -11.340206185567055,
     34.78260869565221
    ],
+   "diff": -8.490566037735833,
+   "diff_ci": [
+    -37.89473684210524,
+    16.48351648351652
+   ],
    "valid_resamples": 5000
   },
   "het": {
@@ -509,6 +526,11 @@
     -6.306306306306338,
     26.027397260273943
    ],
+   "diff": -35.38873994638067,
+   "diff_ci": [
+    -56.07476635514021,
+    -15.929203539822984
+   ],
    "valid_resamples": 5000
   }
  },
@@ -522,6 +544,7 @@
     0.724991570257673
    ],
    "p_binomial_null": 0.000999000999000999,
+   "sims": 1000,
    "n_eff": 1.3314778818710848,
    "n_eff_ci95": [
     1.2244982222077494,
@@ -537,6 +560,7 @@
     0.49821300292457665
    ],
    "p_binomial_null": 0.000999000999000999,
+   "sims": 1000,
    "n_eff": 1.871702781533632,
    "n_eff_ci95": [
     1.7186732343476967,
@@ -568,15 +592,16 @@
   "n": 161,
   "overall_mean_of_category_means": 60.510204081632644,
   "strat_boot_ci95": [
-   53.99659863945578,
-   67.09183673469387
+   53.860544217687064,
+   66.98979591836735
   ],
   "micro": 60.869565217391305,
   "p_cand": 0.8414786967418547,
   "q_star": 0.8301080931181734,
   "p_one_sided_below_qstar": 2.217409229510902e-11,
   "q_star_empirical": 0.692528581504144,
-  "p_one_sided_below_empirical": 0.014501744972217819,
+  "p_one_sided_micro_exact_below_empirical": 0.014501744972217819,
+  "p_boot_below_empirical": 0.0045995400459954,
   "note": "RewardBench measures human-preference agreement, not the binary correct-vs-wrong q of the theorem."
  }
 }

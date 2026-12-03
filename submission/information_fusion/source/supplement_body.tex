@@ -741,7 +741,7 @@ generation protocol, not unrestricted independent draws.
 All numbers in this section are generated offline from the stored runs by \texttt{scripts/stat\_robustness.py} with a fixed seed;
 no judge or generator call is made. Differences are the first selector minus plurality voting, in percentage points. Intervals
 are 95\% percentile bootstrap intervals over problems \citep{efron1993bootstrap} (10{,}000 resamples; MMLU-Pro items are resampled in
-the 20 blocks of five consecutive single-subject questions at each sampling offset, matched to the stored rows by query text). The mid-$p$ column is the mid-$p$ variant of the exact two-sided McNemar test
+the \RobMmluBlocks{} blocks of five consecutive single-subject questions at each sampling offset, matched to the stored rows by query text). The mid-$p$ column is the mid-$p$ variant of the exact two-sided McNemar test
 \citep{fagerland2013mcnemar}. The last column is the smallest true paired difference that the exact test detects with 80\%
 power given the observed number of discordant problems; it is blank when too few problems are discordant for any difference to
 reach that power. Holm adjustment \citep{holm1979} covers the four Rule~H and Copeland comparisons only, which form the primary
@@ -770,7 +770,7 @@ $[\RobHomCopLo,\RobHomCopHi]$: neither lies inside $\pm\RobMargin$ points, so ne
 within $\pm\RobMargin$ points in both conditions, but only because it differs from plurality on a handful of problems (the
 discordant counts above); equivalence of that kind says that Rule~H rarely changes the vote, not that a judge is useless. In
 heterogeneous pools the loss of OR-Select ($\RobHetORDiff$ points) and of Copeland ($\RobHetCopDiff$) is separated from zero by
-every interval and test, and the Copeland loss survives Holm adjustment within the primary family.
+every interval and test; the Holm column of Table~\ref{tab:robust-paired} shows which primary-family comparisons remain significant.
 
 \paragraph{Per-track effects and heterogeneity}
 Table~\ref{tab:robust-track} lists OR-Select against plurality by track. The conditional heterogeneity test for a common
@@ -798,12 +798,13 @@ Track & $n$ & $b/c$ & Diff. & 95\% interval & $p$ \\
 \paragraph{Several selectors on the same problems}
 Cochran's $Q$ \citep{cochran1950} over plurality, OR-Select, Copeland and Rule~H on the problems where all four are defined gives
 $Q=\RobHomCochranQ$ ($p=\RobHomCochranP$) in homogeneous and $Q=\RobHetCochranQ$ (\RobHetCochranP) in heterogeneous pools: the
-selectors are indistinguishable in homogeneous pools and differ in heterogeneous ones, where plurality and Rule~H sit above
-OR-Select and Copeland.
+selectors are indistinguishable in homogeneous pools and differ in heterogeneous ones. Accuracies are
+$\RobHomAccSC$, $\RobHomAccH$, $\RobHomAccOR$ and $\RobHomAccCop\%$ for plurality, Rule~H, OR-Select and Copeland in homogeneous pools, and
+$\RobHetAccSC$, $\RobHetAccH$, $\RobHetAccOR$ and $\RobHetAccCop\%$ in heterogeneous pools.
 
 \paragraph{Candidate dependence and effective votes}
 Within each track, the number of correct candidates per problem is overdispersed relative to an independent binomial with the
-track's accuracy (Monte Carlo test, $p<0.01$ in both conditions). The method-of-moments intra-class correlation is
+track's accuracy (Monte Carlo test: $p\RobHomOverP$ in homogeneous and $p\RobHetOverP$ in heterogeneous pools, the smallest attainable value). The method-of-moments intra-class correlation is
 $\hat\rho=\RobHomRho$ (95\% interval $[\RobHomRhoLo,\RobHomRhoHi]$) for $N=\RobHomN$ and $\RobHetRho$
 ($[\RobHetRhoLo,\RobHetRhoHi]$) for $N=\RobHetN$, which corresponds to about \RobHomNeff{} and \RobHetNeff{} effective independent
 votes through $N/(1+(N-1)\hat\rho)$. This is the problem-difficulty dispersion that Theorem~\ref{M-thm:mixture} models, not a
@@ -815,12 +816,12 @@ problem-level tests above are more informative.
 
 \paragraph{Judge calibration against the break-even}
 The stratified bootstrap interval for the RewardBench overall accuracy (mean of category means, resampling within subsets) is
-$[\RobRBLo,\RobRBHi]$. A one-sided exact binomial test of the micro-average against the plug-in break-even
-$\RobQstarEmp$ gives $p=\RobRBP$. RewardBench agreement with human preference is not the binary correct-versus-wrong parameter of the
+$[\RobRBLo,\RobRBHi]$. A one-sided stratified-bootstrap test of that same statistic against the plug-in break-even
+$\RobQstarEmp$ gives $p\RobRBP$. RewardBench agreement with human preference is not the binary correct-versus-wrong parameter of the
 model, so this is a plausibility check on the order of magnitude, not a test of the theorem's $q$.
 
 \paragraph{Assumptions}
-Bootstrap resampling treats problems as exchangeable within a track, and uses the blocks of five for MMLU-Pro; two stored
+Bootstrap resampling treats problems as exchangeable within a track, and uses the blocks of five for MMLU-Pro; \RobMmluOoo{} stored
 rows are out of sample order, which the query-text match handles. The homogeneous and
 heterogeneous conditions share problems, so their results are not independent evidence. The minimum detectable difference
 conditions on the observed discordant rate and so describes these pools, not other benchmarks.

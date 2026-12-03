@@ -19,6 +19,7 @@ Checks
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import math
 import random
@@ -27,6 +28,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+LOAD_INFO: dict = {}  # facts about the load step, written to the JSON and quoted by the macros
+
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import judge_threshold_theory as th  # noqa: E402
@@ -62,12 +65,16 @@ def mcnemar_midp(b: int, c: int) -> float | None:
     return min(1.0, 2 * sum(binom_pmf(i, m) for i in range(k)) + binom_pmf(k, m))
 
 
+@functools.lru_cache(maxsize=None)
+def _reject_region(m: int, alpha: float) -> tuple[int, ...]:
+    return tuple(k for k in range(m + 1) if min(1.0, 2 * sum(binom_pmf(i, m) for i in range(min(k, m - k) + 1))) <= alpha)
+
+
 def power_exact_mcnemar(m: int, theta: float, alpha: float = 0.05) -> float:
     """Power of the exact two-sided sign test with m discordant pairs when P(b-type) = theta."""
     if m == 0:
         return 0.0
-    reject = [k for k in range(m + 1) if min(1.0, 2 * sum(binom_pmf(i, m) for i in range(min(k, m - k) + 1))) <= alpha]
-    return sum(binom_pmf(k, m, theta) for k in reject)
+    return sum(binom_pmf(k, m, theta) for k in _reject_region(m, alpha))
 
 
 def mde_pp(n: int, m: int, power: float = 0.8) -> float | None:
@@ -129,7 +136,9 @@ def load(outdir: Path, data_dir: Path | None = None) -> list[dict]:
     recs = []
     mm_blocks, mm_check = mmlu_blocks(data_dir or ROOT / "data")
     print("MMLU-Pro block check:", mm_check)
-    unmatched = 0
+    unmatched = swallowed = out_of_order = 0
+    if not mm_check.get("checked"):
+        print("WARNING: data/mmlu_pro_sample.jsonl not found; MMLU-Pro rows become singleton clusters and the intervals are too narrow", file=sys.stderr)
     for label, fname, kind, het in TRACKS:
         path = outdir / fname
         if not path.exists():
@@ -152,13 +161,17 @@ def load(outdir: Path, data_dir: Path | None = None) -> list[dict]:
                 try:
                     hyb, cop, *_ = select(row, kind)
                     rec["hyb"], rec["cop"] = ok[hyb], ok[cop]
-                except Exception:  # noqa: BLE001  (a malformed row stays unjudged)
-                    pass
-            if label == "MMLU-Pro" and row["query"] not in mm_blocks:
-                unmatched += 1
+                except (KeyError, ValueError, IndexError, TypeError):  # a malformed row stays unjudged, and is counted
+                    swallowed += 1
+            if label == "MMLU-Pro":
+                unmatched += row["query"] not in mm_blocks
+                out_of_order += row["query"] in mm_blocks and mm_blocks[row["query"]] != idx // 5
             recs.append(rec)
     if mm_check.get("checked"):
-        print(f"MMLU-Pro rows without a sample-file match (treated as singleton clusters): {unmatched}")
+        print(f"MMLU-Pro rows without a sample-file match (treated as singleton clusters): {unmatched}; rows out of sample order: {out_of_order}")
+    if swallowed:
+        print(f"WARNING: {swallowed} judged rows could not be scored by Rule H/Copeland and are excluded from those comparisons", file=sys.stderr)
+    LOAD_INFO.update({"mmlu_check": mm_check, "mmlu_unmatched": unmatched, "mmlu_out_of_order": out_of_order, "unscorable_judged_rows": swallowed})
     return recs
 
 
@@ -251,7 +264,7 @@ def recovery(rows: list[dict], boot: int, rng: random.Random) -> dict:
             return None
         sc = sum(r["sc"] for r in sample) / n
         ors = sum(bool(r["ors"]) for r in sample) / n
-        return (sc - floor) / (oracle - floor), (ors - floor) / (oracle - floor)
+        return (sc - floor) / (oracle - floor), (ors - floor) / (oracle - floor)  # (plurality, OR-Select)
 
     pts = stat(rows)
     if pts is None:
@@ -269,6 +282,8 @@ def recovery(rows: list[dict], boot: int, rng: random.Random) -> dict:
     return {"n": len(rows), "sc": 100 * pts[0], "or": 100 * pts[1],
             "sc_ci": [100 * x for x in pct_ci([v[0] for v in res], 0.025, 0.975)],
             "or_ci": [100 * x for x in pct_ci([v[1] for v in res], 0.025, 0.975)],
+            "diff": 100 * (pts[1] - pts[0]),  # OR-Select minus plurality, paired over the same resamples
+            "diff_ci": [100 * x for x in pct_ci([v[1] - v[0] for v in res], 0.025, 0.975)],
             "valid_resamples": len(res)}
 
 
@@ -318,7 +333,7 @@ def overdispersion(rows: list[dict], boot: int, sims: int, rng: random.Random) -
         ge += rho_hat(sim) >= point - 1e-12
     lo, hi = pct_ci(boots, 0.025, 0.975)
     neff = lambda r: N / (1 + (N - 1) * r)  # noqa: E731
-    return {"N": N, "n": len(rows), "rho": point, "rho_ci95": [lo, hi], "p_binomial_null": (ge + 1) / (sims + 1),
+    return {"N": N, "n": len(rows), "rho": point, "rho_ci95": [lo, hi], "p_binomial_null": (ge + 1) / (sims + 1), "sims": sims,
             "n_eff": neff(point), "n_eff_ci95": [neff(hi), neff(lo)]}
 
 
@@ -390,7 +405,9 @@ def rewardbench(outdir: Path, boot: int, rng: random.Random, p_cand: float, q_em
     return {"n": n, "overall_mean_of_category_means": 100 * pt, "strat_boot_ci95": [100 * x for x in pct_ci(vals, 0.025, 0.975)],
             "micro": 100 * k / n, "p_cand": p_cand, "q_star": qs, "p_one_sided_below_qstar": p_below,
             "q_star_empirical": q_emp,
-            "p_one_sided_below_empirical": (sum(binom_pmf(i, n, q_emp) for i in range(k + 1)) if q_emp else None),
+            "p_one_sided_micro_exact_below_empirical": (sum(binom_pmf(i, n, q_emp) for i in range(k + 1)) if q_emp else None),
+            # one-sided stratified-bootstrap p for H0: the mean of category means is at least q_emp (same statistic as the interval)
+            "p_boot_below_empirical": ((sum(v >= q_emp for v in vals) + 1) / (len(vals) + 1) if q_emp else None),
             "note": "RewardBench measures human-preference agreement, not the binary correct-vs-wrong q of the theorem."}
 
 
@@ -449,8 +466,27 @@ def write_macros(res: dict, dest: Path, margin: float) -> None:
               f"\\def\\RobCntN{{{b['n']}}}", f"\\def\\RobPbar{{{100 * b['pbar']:.1f}}}"]
     rb = res.get("rewardbench") or {}
     if rb:
-        L += [f"\\def\\RobRBLo{{{rb['strat_boot_ci95'][0]:.1f}}}", f"\\def\\RobRBHi{{{rb['strat_boot_ci95'][1]:.1f}}}",
-              "\\def\\RobRBP{%s}" % ("$<$0.001" if (rb.get("p_one_sided_below_empirical") or 1) < 0.001 else f"{rb['p_one_sided_below_empirical']:.3f}")]
+        L += [f"\\def\\RobRBLo{{{rb['strat_boot_ci95'][0]:.1f}}}", f"\\def\\RobRBHi{{{rb['strat_boot_ci95'][1]:.1f}}}"]
+        pb = rb.get("p_boot_below_empirical")
+        if pb is not None:
+            L.append("\\def\\RobRBP{%s}" % (f"\\le{1 / 10001:.4f}" if pb <= 1 / 10001 + 1e-12 else f"={pb:.3f}"))
+    li = res.get("load_info") or {}
+    chk = li.get("mmlu_check") or {}
+    if chk.get("checked"):
+        L += [f"\\def\\RobMmluBlocks{{{chk['blocks']}}}", f"\\def\\RobMmluOoo{{{li.get('mmlu_out_of_order', 0)}}}"]
+    for tag in ("hom", "het"):
+        T = "Hom" if tag == "hom" else "Het"
+        o = res["overdispersion"].get(tag) or {}
+        if o and o.get("sims"):
+            floor = 1 / (o["sims"] + 1)
+            L.append("\\def\\Rob%sOverP{%s}" % (T, f"\\le{floor:.3f}" if o["p_binomial_null"] <= floor + 1e-12 else f"={o['p_binomial_null']:.3f}"))
+        c = res["cochran"].get(tag) or {}
+        if c.get("acc"):
+            for nm, v in zip(("SC", "OR", "Cop", "H"), c["acc"]):
+                L.append(f"\\def\\Rob{T}Acc{nm}{{{v:.1f}}}")
+        rc = res["recovery"].get(tag) or {}
+        if rc.get("diff_ci"):
+            L += [f"\\def\\Rob{T}RecDiff{{{rc['diff']:+.1f}}}", f"\\def\\Rob{T}RecDiffLo{{{rc['diff_ci'][0]:+.1f}}}", f"\\def\\Rob{T}RecDiffHi{{{rc['diff_ci'][1]:+.1f}}}"]
     L.append(f"\\def\\RobMargin{{{margin:g}}}")
     dest.write_text("\n".join(L) + "\n")
 
@@ -471,6 +507,7 @@ def main() -> None:
     rng = random.Random(a.seed)
     recs = load(a.outputs)
     res: dict = {"seed": a.seed, "boot": a.boot, "margin_pp": a.margin}
+    res["load_info"] = LOAD_INFO
 
     print(f"loaded {len(recs)} valid problem-rows; judged (Rule H/Copeland available): {sum(r['hyb'] is not None for r in recs)}")
     comps = [("or", "OR-Select vs SC (all valid)", "ors"), ("hyb", "Rule H vs SC (judged subset)", "hyb"), ("cop", "Copeland vs SC (judged subset)", "cop")]
@@ -494,9 +531,10 @@ def main() -> None:
         if not v.get("n"):
             continue
         f = lambda x: "--" if x is None else f"{x:.3f}"  # noqa: E731
+        mde_s = "--" if v["mde80_pp"] is None else "%.1f" % v["mde80_pp"]
         print(f"{k_:14} {v['n']:>4} {str(v['b'])+'/'+str(v['c']):>7} {v['diff_pp']:+6.2f} {f(v['p_exact']):>8} {f(v['p_mid']):>7} "
               f"{fmt_ci(v['boot_ci95_pp']):>14} {fmt_ci(v['wald_ci95_pp']):>14} {str(v['equivalent_within_margin']):>5} "
-              f"{('--' if v['mde80_pp'] is None else f'{v['mde80_pp']:.1f}'):>6} {f(v.get('p_holm_primary4')):>7}")
+              f"{mde_s:>6} {f(v.get('p_holm_primary4')):>7}")
 
     print("\n== per-track OR-Select vs SC")
     res["per_track"] = {}
@@ -547,7 +585,7 @@ def main() -> None:
 
     p_cand = sum(r["k"] / r["N"] for r in hom) / len(hom)
     print(f"\n== 6. RewardBench (pooled homogeneous candidate accuracy p={p_cand:.3f}, q*={q_star(p_cand):.4f})")
-    rb = rewardbench(a.outputs, 2000, rng, p_cand, (res.get('breakeven') or {}).get('q_star_empirical'))
+    rb = rewardbench(a.outputs, 10000, rng, p_cand, (res.get('breakeven') or {}).get('q_star_empirical'))
     res["rewardbench"] = rb
     print({k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in rb.items()})
 

@@ -1019,7 +1019,8 @@ is not statistically significant (Table~\ref{tab:paired}).
 Pooled over problems, recovery is \RobHomRecSC\% (95\% bootstrap interval $[\RobHomRecSCLo,\RobHomRecSCHi]$) for plurality
 against \RobHomRecOR\% ($[\RobHomRecORLo,\RobHomRecORHi]$) for OR-Select in homogeneous pools, and \RobHetRecSC\%
 ($[\RobHetRecSCLo,\RobHetRecSCHi]$) against \RobHetRecOR\% ($[\RobHetRecORLo,\RobHetRecORHi]$) in heterogeneous pools;
-only the heterogeneous gap is clearly separated.
+the paired difference in recovery (OR-Select minus plurality) is $\RobHomRecDiff$ points ($[\RobHomRecDiffLo,\RobHomRecDiffHi]$) in
+homogeneous and $\RobHetRecDiff$ ($[\RobHetRecDiffLo,\RobHetRecDiffHi]$) in heterogeneous pools.
 
 \begin{table}[htbp]
 \centering
@@ -1078,7 +1079,7 @@ from the pooled accuracy of \RobPbar\% alone. The Beta route with the within-tra
 $\hat\rho=\RobHomRho$ (about \RobHomNeff{} effective votes of three) gives $\RobQstarBeta$. The 80.35\% figure is the single-$p$
 value: on the stored pools a judge needs binary accuracy near $0.7$, not $0.8$. The free judge's mixed-pair accuracy
 ($\MixPooledQ\%$) and its RewardBench score (\RBOverallAcc\%, stratified bootstrap interval $[\RobRBLo,\RobRBHi]$, one-sided
-exact $p=\RobRBP$ against $\RobQstarEmp$) remain below it, although RewardBench measures agreement with human preference,
+bootstrap $p\RobRBP$ against $\RobQstarEmp$) remain below it, although RewardBench measures agreement with human preference,
 not the model's binary parameter.
 
 \begin{table}[htbp]
