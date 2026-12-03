@@ -106,8 +106,30 @@ def pct_ci(vals: list[float], lo: float, hi: float) -> tuple[float, float]:
 
 
 # ----------------------------------------------------------------------------- data
-def load(outdir: Path) -> list[dict]:
+def mmlu_blocks(data_dir: Path) -> tuple[dict[str, int], dict]:
+    """Map each MMLU-Pro query to its block of five consecutive questions, from data/mmlu_pro_sample.jsonl, and verify that
+    every block holds five consecutive question ids from one subject (the sampling unit of that track)."""
+    path = data_dir / "mmlu_pro_sample.jsonl"
+    if not path.exists():
+        return {}, {"checked": False}
+    items = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    blocks = {it["query"]: i // 5 for i, it in enumerate(items)}
+    nb = (len(items) + 4) // 5
+    single_subject = contiguous = 0
+    for b in range(nb):
+        chunk = items[5 * b: 5 * b + 5]
+        ids = [int(c["unique_id"].rsplit("_", 1)[1]) for c in chunk]
+        single_subject += int(len(chunk) == 5 and len({c["subject"] for c in chunk}) == 1)
+        contiguous += int(ids == list(range(ids[0], ids[0] + len(ids))))  # question ids may skip a number inside a block
+    return blocks, {"checked": True, "items": len(items), "blocks": nb, "single_subject_blocks": single_subject,
+                    "id_contiguous_blocks": contiguous}
+
+
+def load(outdir: Path, data_dir: Path | None = None) -> list[dict]:
     recs = []
+    mm_blocks, mm_check = mmlu_blocks(data_dir or ROOT / "data")
+    print("MMLU-Pro block check:", mm_check)
+    unmatched = 0
     for label, fname, kind, het in TRACKS:
         path = outdir / fname
         if not path.exists():
@@ -119,8 +141,8 @@ def load(outdir: Path) -> list[dict]:
             ok = [bool(th.CORRECT[kind](th.EXTRACT[kind](c["text"]), row["ground_truth"])) for c in row["candidates"]]
             rec = {
                 "track": f"{'het' if het else 'hom'}|{label}", "het": het, "label": label, "idx": idx,
-                # MMLU-Pro items are five consecutive questions per offset: treat each block as a cluster.
-                "cluster": f"{label}|{idx // 5}" if label == "MMLU-Pro" else f"{label}|{idx}",
+                # MMLU-Pro items come in blocks of five consecutive questions (verified against the sample file by query text).
+                "cluster": f"{label}|{mm_blocks[row['query']]}" if label == "MMLU-Pro" and row["query"] in mm_blocks else f"{label}|{idx}",
                 "k": sum(ok), "N": len(ok),
                 "sc": bool(row["self_consistency"]["correct"]),
                 "ors": bool(row["or_select"]["correct"]) if isinstance(row.get("or_select"), dict) and "correct" in row["or_select"] else None,
@@ -132,7 +154,11 @@ def load(outdir: Path) -> list[dict]:
                     rec["hyb"], rec["cop"] = ok[hyb], ok[cop]
                 except Exception:  # noqa: BLE001  (a malformed row stays unjudged)
                     pass
+            if label == "MMLU-Pro" and row["query"] not in mm_blocks:
+                unmatched += 1
             recs.append(rec)
+    if mm_check.get("checked"):
+        print(f"MMLU-Pro rows without a sample-file match (treated as singleton clusters): {unmatched}")
     return recs
 
 
