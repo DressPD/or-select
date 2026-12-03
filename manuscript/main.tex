@@ -565,14 +565,7 @@ the Copeland-minus-plurality gap is $\bigl[n_1A(q)-n_2B(q)\bigr]/(3n)$, so judgi
 $A(q)/B(q)>n_2/n_1$. The break-even depends on the problem set only through $n_2/n_1$.
 \end{corollary}
 
-\begin{proof}
-(i) For a Beta density, $\mathbb{E}[p^a(1-p)^b]=B(\alpha+a,\beta+b)/B(\alpha,\beta)$, so $m_1=\alpha\beta(\beta+1)/D$ and
-$m_2=\alpha(\alpha+1)\beta/D$ with the same $D=(\alpha+\beta)(\alpha+\beta+1)(\alpha+\beta+2)$; the ratio is $(\alpha+1)/(\beta+1)$.
-Substituting $\alpha=\bar p(1-\rho)/\rho$ and $\beta=(1-\bar p)(1-\rho)/\rho$ gives the second form. (ii) Conditional on $k$, Copeland's
-accuracy is $a_k(q)$ and plurality's is $0,\tfrac13,1,1$ (proof of Theorem~\ref{thm:threshold}). Only $k=1,2$ contribute:
-$a_1-\tfrac13=A(q)/3$ and $a_2-1=-B(q)/3$. Averaging over the problem set gives the stated gap; $A/B$ increases from $0$ to $\infty$ on
-$(\tfrac12,1)$, so the root is unique.
-\end{proof}
+The proof is in Online Supplement Section~\ref{S-sec:s-new-proofs}.
 
 \begin{table}[htbp]
 \centering
@@ -849,15 +842,13 @@ pre-registered, but the added tracks and six-track homogeneous pooling were
 not; pooled findings, per-track comparisons and ablations are exploratory,
 without multiplicity correction. A non-significant test is not equivalence.
 
-To state what a null result can exclude, Online Supplement Section~\ref{S-sec:robustness} adds to each paired
-difference a 95\% problem-cluster bootstrap interval (10{,}000 resamples; MMLU-Pro items are resampled in their blocks of
-five) \citep{efron1993bootstrap}, the mid-$p$ variant of the McNemar test (which \citet{fagerland2013mcnemar} recommend over the exact conditional test), and the smallest true difference detectable with
-80\% power at the observed discordant rate. The primary family is the four comparisons of Rule~H and Copeland with plurality
-in each generation condition, adjusted by Holm's method \citep{holm1979}; all other tests stay exploratory. Equivalence is
-claimed only when the 90\% bootstrap interval lies within $\pm\RobMargin$ points, a margin fixed before the intervals were
-computed. Whether the selector effect is common to all tracks is tested conditionally on the discordant counts, and selectors
-compared on the same problems use Cochran's $Q$ \citep{cochran1950}. These choices follow standard guidance for paired
-evaluations \citep{demsar2006,miller2024errorbars}.
+To state what a null result can exclude, Online Supplement Section~\ref{S-sec:robustness} adds to each paired difference a 95\%
+problem-cluster bootstrap interval, the mid-$p$ McNemar test that \citet{fagerland2013mcnemar} recommend over the exact conditional
+test, and the smallest difference detectable with 80\% power. The primary family is the four comparisons of Rule~H and Copeland
+with plurality in each generation condition, adjusted by Holm's method; all other tests stay exploratory. Equivalence is claimed
+only when the 90\% bootstrap interval lies within $\pm\RobMargin$ points, a margin fixed before the intervals were computed.
+Heterogeneity across tracks and comparisons of several selectors on the same problems are also tested there, following standard
+guidance for paired evaluations \citep{miller2024errorbars}.
 
 The \emph{floor} is mean candidate accuracy (uniform random selection),
 not a performance lower bound; the \emph{oracle} is the proportion with
@@ -1080,16 +1071,15 @@ $\MixPooledGapObs$ (Table~\ref{tab:mixture-emp}). The sample is small and $q$ is
 same rows, so this is a plug-in consistency check, not out-of-sample validation;
 MMLU-Pro's binary $q$ lies below one half on 28 mixed pairs.
 
-Corollary~\ref{cor:breakeven} turns the observed difficulty into a break-even without a parametric difficulty model. Of the
-\RobCntN{} homogeneous problems, \RobCntOne{} have exactly one correct candidate and \RobCntTwo{} exactly two, so
-$n_2/n_1=\RobRatio$ and the plug-in break-even is $\RobQstarEmp$ (95\% problem-cluster bootstrap interval
-$[\RobQstarLo,\RobQstarHi]$), against $\RobQstarSingle$ from the pooled accuracy of \RobPbar\% alone. The Beta route with the
-within-track intra-class correlation $\hat\rho=\RobHomRho$ (95\% interval $[\RobHomRhoLo,\RobHomRhoHi]$, about
-\RobHomNeff{} effective votes of three) gives $\RobQstarBeta$, in agreement. The 80.35\% figure is therefore the single-$p$
-value; for the stored pools the judge needs binary accuracy near $0.7$, not $0.8$, to break even. The free judge's binary accuracy
-on mixed pairs ($\MixPooledQ\%$) and its RewardBench score (\RBOverallAcc\%, stratified bootstrap interval
-$[\RobRBLo,\RobRBHi]$, one-sided exact $p=\RobRBP$ against $\RobQstarEmp$) remain below it, although RewardBench measures
-agreement with human preference, not the binary parameter of the model.
+Corollary~\ref{cor:breakeven} gives a break-even from the observed difficulty alone. Of the \RobCntN{} homogeneous problems,
+\RobCntOne{} have exactly one correct candidate and \RobCntTwo{} exactly two, so $n_2/n_1=\RobRatio$ and the plug-in
+break-even is $\RobQstarEmp$ (95\% problem-cluster bootstrap interval $[\RobQstarLo,\RobQstarHi]$), against $\RobQstarSingle$
+from the pooled accuracy of \RobPbar\% alone. The Beta route with the within-track intra-class correlation
+$\hat\rho=\RobHomRho$ (about \RobHomNeff{} effective votes of three) gives $\RobQstarBeta$. The 80.35\% figure is the single-$p$
+value: on the stored pools a judge needs binary accuracy near $0.7$, not $0.8$. The free judge's mixed-pair accuracy
+($\MixPooledQ\%$) and its RewardBench score (\RBOverallAcc\%, stratified bootstrap interval $[\RobRBLo,\RobRBHi]$, one-sided
+exact $p=\RobRBP$ against $\RobQstarEmp$) remain below it, although RewardBench measures agreement with human preference,
+not the model's binary parameter.
 
 \begin{table}[htbp]
 \centering
