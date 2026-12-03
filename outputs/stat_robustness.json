@@ -544,17 +544,39 @@
    ]
   }
  },
+ "breakeven": {
+  "n": 532,
+  "counts_k0_k3": [
+   49,
+   32,
+   42,
+   409
+  ],
+  "pbar": 0.8414786967418546,
+  "ratio_n2_n1": 1.3125,
+  "q_star_empirical": 0.692528581504144,
+  "q_star_ci95": [
+   0.6491033246396603,
+   0.7408125750338446
+  ],
+  "q_star_single_p": 0.8301080931181735,
+  "kappa_from_icc": 0.5959966816193094,
+  "ratio_beta": 1.3719035711241476,
+  "q_star_beta_icc": 0.6968497634887958
+ },
  "rewardbench": {
   "n": 161,
   "overall_mean_of_category_means": 60.510204081632644,
   "strat_boot_ci95": [
-   53.84353741496598,
-   67.43197278911565
+   53.99659863945578,
+   67.09183673469387
   ],
   "micro": 60.869565217391305,
   "p_cand": 0.8414786967418547,
   "q_star": 0.8301080931181734,
   "p_one_sided_below_qstar": 2.217409229510902e-11,
+  "q_star_empirical": 0.692528581504144,
+  "p_one_sided_below_empirical": 0.014501744972217819,
   "note": "RewardBench measures human-preference agreement, not the binary correct-vs-wrong q of the theorem."
  }
 }

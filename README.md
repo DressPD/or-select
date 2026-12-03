@@ -95,6 +95,7 @@ python3 scripts/judge_threshold_theory.py
 python3 scripts/judge_threshold_general.py
 python3 scripts/judge_threshold_extensions.py
 python3 scripts/judge_threshold_empirical.py
+python3 scripts/stat_robustness.py   # intervals, power, Holm, heterogeneity, plug-in break-even
 python3 scripts/create_manuscript_tables.py
 ```
 
