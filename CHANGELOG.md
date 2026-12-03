@@ -1,5 +1,23 @@
 # OR-Select release notes
 
+## Unreleased
+
+Statistical robustness pass (no change to the method or to any stored run).
+
+- `scripts/stat_robustness.py` (offline, standard library only; `tests/test_stat_robustness.py`): paired bootstrap intervals,
+  exact and mid-p McNemar, minimum detectable difference, Holm adjustment over the primary family, conditional heterogeneity
+  test across tracks, Cochran's Q across selectors, recovery intervals, intra-class correlation and effective votes,
+  RewardBench stratified bootstrap. Writes `outputs/stat_robustness.json` and `manuscript/Robust_data.tex`.
+- Theory: Corollary (closed-form Beta break-even and the distribution-free plug-in break-even `A(q)/B(q) = n2/n1` for N = 3).
+  On the stored homogeneous pools the plug-in break-even is 0.693 (95% interval 0.649 to 0.741), not the single-p 0.830.
+- Manuscript: methods paragraph, intervals next to the paired counts, recovery intervals, new supplement section
+  "Statistical robustness checks", abstract kept under 250 words.
+- Bibliography: Holm (1979), Cochran (1950), Demsar (2006), Miller (2024), Efron and Tibshirani (1993) added; missing URLs
+  added for Kemeny (1959) and Coppersmith et al. (2010). Every cited key is defined and every entry is cited.
+- `submission/information_fusion` rebuilt with `scripts/package_infofusion.py` (34 pages, 50 references, abstract about 244 words).
+- Code-review fixes: RewardBench test now uses the statistic its interval describes; paired recovery-difference interval; counted
+  (not silent) scoring failures and loud warnings if the MMLU-Pro sample file is missing; macros replace hard-coded prose.
+
 ## v1.3.0 — 28 November 2026
 
 GitHub: https://github.com/DressPD/or-select/releases/tag/v1.3.0

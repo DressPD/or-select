@@ -85,3 +85,13 @@ into a guaranteed EJOR-level contribution by strengthening the bibliography.
 article**, a **10-page supplement**, no unresolved references/citations or
 overfull boxes, 218 passing offline tests, and unchanged hashes for all nine
 numerical macro files. No live model calls or new empirical findings were used.
+
+## Addendum: statistical-methods references (statistical robustness pass)
+
+Added to `manuscript/refs.bib`: Holm (1979), Cochran (1950), Demsar (2006), Efron and Tibshirani (1993) and Miller (2024,
+arXiv:2411.00640). DOIs for Holm and Cochran, the JMLR page for Demsar and the arXiv identifier for Miller were checked
+against the publishers' or archives' records; the Efron and Tibshirani book was cited from memory and carries no DOI.
+Only Miller is cited in the main text (the journal allows 50 references); the others are cited in the supplement. A URL was
+added to Kemeny (1959, JSTOR) and Coppersmith et al. (2010, DBLP record; no DOI confirmed). Every cited key is defined and
+every entry in the bibliography is cited. Fagerland et al. (2013), already cited for the exact McNemar test, recommends the
+mid-$p$ version, which the paper now also reports.

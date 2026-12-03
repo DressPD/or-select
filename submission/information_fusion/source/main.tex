@@ -45,6 +45,7 @@
 \input{Bayes_data.tex}
 \input{Headroom_data.tex}
 \input{Strong_data.tex}
+\input{Robust_data.tex}
 
 \begin{document}
 
@@ -62,7 +63,7 @@
             country={Germany}}
 
 \begin{abstract}
-Intelligent systems built on language models often sample several answers and must return one. Designers can take the most frequent answer (self-consistency voting) at no extra cost, or pay for a pairwise judge that is itself unreliable, and they lack guidelines for choosing. We analyze the choice in a finite-pool model and audit it on stored runs. Voting first and consulting the judge only on tied answers is Bayes-optimal in the model and never worse than either voting or judging everywhere, so it needs no judge-accuracy threshold. Judging everywhere pays only above an explicit break-even accuracy (80.35\% at 80\% candidate accuracy for three candidates); when problems differ in difficulty, that break-even depends on an effective-odds ratio of difficulty moments, not on pooled accuracy. We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over self-consistency (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}), and judging everywhere performs worse in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss (\HybHetBCop{} versus \HybHetCCop{} discordant problems) with only \HybHetCallShare\% of the judge comparisons, but adds no detectable accuracy over voting because exact ties are rare. Universal self-consistency and two paid small judges do not beat voting either. When wrong answers collide, a posterior-odds gate gives the judge accuracy needed to overrule a vote; the measured judges stay below it. We close with design guidelines for system builders. The findings concern the tested judge, not stronger judges.
+Intelligent systems built on language models often sample several answers and must return one. Designers can take the most frequent answer (self-consistency voting) at no extra cost, or pay for a pairwise judge that is itself unreliable. We analyze the choice in a finite-pool model and audit it on stored runs. Voting first and consulting the judge only on tied answers is Bayes-optimal in the model and never worse than either voting or judging everywhere, so it needs no judge-accuracy threshold. Judging everywhere pays only above an explicit break-even accuracy (80.35\% at 80\% candidate accuracy for three candidates); when problems differ in difficulty, that break-even depends on an effective-odds ratio of difficulty moments, not on pooled accuracy (about \RobQstarEmp{} on the stored pools). We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over self-consistency (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}), and judging everywhere performs worse in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss (\HybHetBCop{} versus \HybHetCCop{} discordant problems) with only \HybHetCallShare\% of the judge comparisons, but adds no detectable accuracy over voting because exact ties are rare. Universal self-consistency and two paid small judges do not beat voting. When wrong answers collide, a posterior-odds gate gives the judge accuracy needed to overrule a vote; the measured judges stay below it. We close with design guidelines for system builders. The findings concern the tested judge, not stronger judges.
 \end{abstract}
 
 \begin{keyword}
@@ -554,6 +555,18 @@ Theorem~\ref{thm:threshold}) and that of plurality is $0,\tfrac13,1,1$ for $k_i=
 Averaging over the observed $k_i$ gives a prediction that uses the
 problems' own difficulty (Section~\ref{sec:mixture-results}).
 
+\begin{corollary}[Closed-form and plug-in break-even]
+\label{cor:breakeven}
+(i) If $p\sim\mathrm{Beta}(\alpha,\beta)$, then $r_F=(\alpha+1)/(\beta+1)$. With mean $\bar p$ and intra-class correlation
+$\rho=1/(\alpha+\beta+1)$ this is
+$r_F=\bigl((1-\rho)\bar p+\rho\bigr)/\bigl((1-\rho)(1-\bar p)+\rho\bigr)$, which tends to $\bar p/(1-\bar p)$ as $\rho\to0$.
+(ii) Let $N=3$ and let $n_k$ problems have exactly $k$ correct candidates, $n_1>0$. In the model conditional on each problem's $k$,
+the Copeland-minus-plurality gap is $\bigl[n_1A(q)-n_2B(q)\bigr]/(3n)$, so judging everywhere beats voting if and only if
+$A(q)/B(q)>n_2/n_1$. The break-even depends on the problem set only through $n_2/n_1$.
+\end{corollary}
+
+The proof is in Online Supplement Section~\ref{S-sec:s-new-proofs}.
+
 \begin{table}[htbp]
 \centering
 \caption{Break-even binary accuracy $q^*_F$ when $p\sim\mathrm{Beta}$ with mean $\bar p$
@@ -829,6 +842,14 @@ pre-registered, but the added tracks and six-track homogeneous pooling were
 not; pooled findings, per-track comparisons and ablations are exploratory,
 without multiplicity correction. A non-significant test is not equivalence.
 
+To state what a null result can exclude, Online Supplement Section~\ref{S-sec:robustness} adds to each paired difference a 95\%
+problem-cluster bootstrap interval, the mid-$p$ McNemar test that \citet{fagerland2013mcnemar} recommend over the exact conditional
+test, and the smallest difference detectable with 80\% power. The primary family is the four comparisons of Rule~H and Copeland
+with plurality in each generation condition, adjusted by Holm's method; all other tests stay exploratory. Equivalence is claimed
+only when the 90\% bootstrap interval lies within $\pm\RobMargin$ points, a margin fixed before the intervals were computed.
+Heterogeneity across tracks and comparisons of several selectors on the same problems are also tested there, following standard
+guidance for paired evaluations \citep{miller2024errorbars}.
+
 The \emph{floor} is mean candidate accuracy (uniform random selection),
 not a performance lower bound; the \emph{oracle} is the proportion with
 at least one correct candidate. Recovery is
@@ -882,6 +903,13 @@ problems the counts are \HeteroPooledB{} versus \HeteroPooledC{}
 MATH and AIME 2026. Heterogeneous GPQA instead favors OR-Select numerically
 (10 versus \SCwinsGPQAx{} discordances, $p=0.454$), so the pooled result
 is not uniform across tasks.
+The bootstrap interval for the paired accuracy difference is $[\RobHomORLo,\RobHomORHi]$ points in homogeneous pools and
+$[\RobHetORLo,\RobHetORHi]$ in heterogeneous pools. The homogeneous interval is not inside $\pm\RobMargin$ points and the
+test detects a true difference of about \RobHomORMde{} points with 80\% power, so the homogeneous null is inconclusive
+rather than a demonstration of equivalence; the heterogeneous loss survives the exact, mid-$p$ and bootstrap versions of the
+test. The heterogeneous effect is not common to the tracks (conditional heterogeneity test, $Q=\RobHetHetQ$ on
+\RobHetHetTracks{} tracks, \RobHetHetP{}), which is why per-track results are reported alongside the pooled test.
+
 
 \begin{table}[htbp]
 \centering
@@ -957,7 +985,10 @@ $p\StLunaHetUP$); with Haiku, $\StHaikuHomUAcc\%$ against $\StHaikuHomUSC\%$ in 
 significant. The judges' accuracy on mixed pairs, measured on stored soft scores, is $\StHaikuHomQ$ for Haiku and
 $\StLunaHomQ$ for Luna in homogeneous pools, higher than the free judge's but still far below the $0.84$ to $0.99$ that
 Section~\ref{sec:collision} requires for judging beyond ties to pay at the measured collision rates, so the null result
-is again what the model predicts. These are small models, coverage is partial, and a frontier-scale judge is not tested.
+is again what the model predicts for the gate. Against the break-even of Corollary~\ref{cor:breakeven} ($\RobQstarEmp$, interval
+$[\RobQstarLo,\RobQstarHi]$) these soft-score accuracies are not binary accuracies and lie inside or below the interval, so the model
+does not predict a clear gain from judging everywhere either. These are small models, coverage is partial, and a frontier-scale
+judge is not tested.
 
 \begin{table}[htbp]
 \centering
@@ -985,6 +1016,11 @@ percentage points, of which both selectors recover 16\%.
 OR-Select falls below the random-pick floor on heterogeneous MATH and
 AIME 2026, whereas its numerical recovery advantage on heterogeneous GPQA
 is not statistically significant (Table~\ref{tab:paired}).
+Pooled over problems, recovery is \RobHomRecSC\% (95\% bootstrap interval $[\RobHomRecSCLo,\RobHomRecSCHi]$) for plurality
+against \RobHomRecOR\% ($[\RobHomRecORLo,\RobHomRecORHi]$) for OR-Select in homogeneous pools, and \RobHetRecSC\%
+($[\RobHetRecSCLo,\RobHetRecSCHi]$) against \RobHetRecOR\% ($[\RobHetRecORLo,\RobHetRecORHi]$) in heterogeneous pools;
+the paired difference in recovery (OR-Select minus plurality) is $\RobHomRecDiff$ points ($[\RobHomRecDiffLo,\RobHomRecDiffHi]$) in
+homogeneous and $\RobHetRecDiff$ ($[\RobHetRecDiffLo,\RobHetRecDiffHi]$) in heterogeneous pools.
 
 \begin{table}[htbp]
 \centering
@@ -1035,6 +1071,16 @@ is $\MixPooledGapPred$ with own $k_i$ against $\MixPooledGapNaive$ pooled, for a
 $\MixPooledGapObs$ (Table~\ref{tab:mixture-emp}). The sample is small and $q$ is estimated on the
 same rows, so this is a plug-in consistency check, not out-of-sample validation;
 MMLU-Pro's binary $q$ lies below one half on 28 mixed pairs.
+
+Corollary~\ref{cor:breakeven} gives a break-even from the observed difficulty alone. Of the \RobCntN{} homogeneous problems,
+\RobCntOne{} have exactly one correct candidate and \RobCntTwo{} exactly two, so $n_2/n_1=\RobRatio$ and the plug-in
+break-even is $\RobQstarEmp$ (95\% problem-cluster bootstrap interval $[\RobQstarLo,\RobQstarHi]$), against $\RobQstarSingle$
+from the pooled accuracy of \RobPbar\% alone. The Beta route with the within-track intra-class correlation
+$\hat\rho=\RobHomRho$ (about \RobHomNeff{} effective votes of three) gives $\RobQstarBeta$. The 80.35\% figure is the single-$p$
+value: on the stored pools a judge needs binary accuracy near $0.7$, not $0.8$. The free judge's mixed-pair accuracy
+($\MixPooledQ\%$) and its RewardBench score (\RBOverallAcc\%, stratified bootstrap interval $[\RobRBLo,\RobRBHi]$, one-sided
+bootstrap $p\RobRBP$ against $\RobQstarEmp$) remain below it, although RewardBench measures agreement with human preference,
+not the model's binary parameter.
 
 \begin{table}[htbp]
 \centering
@@ -1136,7 +1182,8 @@ loss of judging everywhere (Section~\ref{sec:hybrid-results}).
 \item \textbf{Replace voting by judging everywhere only above a measured break-even.}
 Estimate the judge's binary accuracy on mixed pairs from a labeled sample, then compare it
 with the break-even computed from the observed distribution of correct candidates per problem
-(Theorem~\ref{thm:mixture}); pooled accuracy misstates it, and a judge near chance never qualifies.
+(Theorem~\ref{thm:mixture}); pooled accuracy misstates it (for three candidates it depends only on the ratio of problems with two
+correct candidates to problems with one, Corollary~\ref{cor:breakeven}), and a judge near chance never qualifies.
 \item \textbf{Measure collisions before widening the gate.} Estimate the share $s$ of wrong
 answers that repeat another wrong answer and the judge's accuracy on mixed pairs. Scattered wrong
 answers argue for judging ties only; concentrated wrong answers lower the break-even enough to
