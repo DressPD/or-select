@@ -19,7 +19,9 @@ Statistical robustness pass (no change to the method or to any stored run).
   (not silent) scoring failures and loud warnings if the MMLU-Pro sample file is missing; macros replace hard-coded prose.
 - Theory (assumption relaxation): Proposition 4.1 shows that for N = 3 the break-even depends on the candidates only through
   the law of the number of correct candidates, so independence between candidates is not needed (any dependence, any difficulty
-  structure); Proposition 4.2 gives the plug-in break-even a consistency and asymptotic-normality statement with a delta-method
+  structure); the same holds for any N (checked by brute force for N = 4 and 5 and against `judge_threshold_general`), Rule H's
+  dominance over plurality and Copeland holds under any dependence, and its exact optimality needs exchangeable candidates
+  (counterexample in the tests); Proposition 4.2 gives the plug-in break-even a consistency and asymptotic-normality statement with a delta-method
   variance. Checked by brute-force enumeration on random strongly dependent joint laws and by Monte Carlo
   (`tests/test_break_even_theory.py`); on the stored pools the delta-method interval [0.648, 0.737] agrees with the cluster
   bootstrap [0.649, 0.742].

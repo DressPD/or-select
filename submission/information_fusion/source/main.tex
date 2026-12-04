@@ -587,6 +587,10 @@ $A(q)/B(q)>\pi_2/\pi_1$ (for $\pi_1>0$). Dependence between candidates matters o
 candidates; Theorem~\ref{thm:mixture} is the case $\pi_1=3m_1$, $\pi_2=3m_2$ of conditional independence given difficulty.
 \end{proposition}
 
+The argument does not use $N=3$: for any $N$, $\Delta(q)=\sum_k\pi_k\,[a_{N,k}(q)-v_k]$, with $a_{N,k}$ as in
+Equation~\eqref{eq:judge-general} and $v_k=0,\tfrac1N,1$ for $k=0,1,\ge2$. It is nondecreasing in $q$ (monotone coupling, label by
+label; Online Supplement), so the break-even is its smallest root.
+
 \begin{proposition}[Plug-in break-even]
 \label{prop:plugin}
 Let problems be i.i.d. with $\pi_1>0$, and let $\hat q^*$ solve $A(q)/B(q)=n_2/n_1$. Then $\hat q^*\to q^*$ almost surely and
@@ -646,7 +650,8 @@ happens with probability $P(k\le1)=(1-p)^N+Np(1-p)^{N-1}$ and then needs $\binom
 comparisons, so its expected number of comparisons is $\binom N2\,P(k\le1)$ against
 $\binom N2$ for Copeland on every problem; at $N=3$ and $p=0.6$ this is $0.35$ of the
 comparisons. The result is proved
-only for distinct wrong answers. When wrong answers collide, a wrong repeated
+only for distinct wrong answers. Dominance over plurality and Copeland holds label by label, hence for any dependence between candidates; optimality among all
+rules needs exchangeable candidates. When wrong answers collide, a wrong repeated
 answer can outvote a lone correct one and Rule~H inherits that failure; the next
 subsection quantifies when judging beyond ties then pays.
 
@@ -1203,9 +1208,9 @@ not randomly sampled, and mixed-pair measurements are sparse on several
 tracks. Candidate-order voting ties can favor particular generators in the
 round-robin pool. The reported results describe the generation, extraction
 and retry protocols of Section~\ref{sec:experiments}. The theory assumes
-independent candidate correctness and
-conditionally independent comparisons; the wrong-answer collision model
-does not model general correlated errors.
+conditionally independent comparisons with one judge accuracy; the thresholds hold for any dependence between candidates
+(Proposition~\ref{prop:dist-free}), while vote-first optimality (Theorem~\ref{thm:hybrid}) needs exchangeable and the gate
+(Theorem~\ref{thm:bayes-gate}) independent candidates; the collision model does not model general correlated errors.
 
 \section{Conclusion}
 

@@ -263,6 +263,14 @@ joint law of $\varepsilon$ gives $\Delta=\sum_k\pi_k\,(a_k-\text{plurality}_k)$;
 $a_2-1=-B(q)/3$, this equals $[\pi_1A(q)-\pi_2B(q)]/3$. Because $A/B$ increases from $0$ to $\infty$ on $(\tfrac12,1)$, the sign of $\Delta$
 changes once, at the root of $A/B=\pi_2/\pi_1$. Under conditional independence given difficulty $p$ the probabilities are
 $\pi_1=3\,\mathbb{E}[p(1-p)^2]$ and $\pi_2=3\,\mathbb{E}[p^2(1-p)]$, which is Theorem~\ref{M-thm:mixture}.
+For general $N$ the same conditioning applies: given $\varepsilon$ with $k$ ones, plurality is correct with probability $v_k=0,\tfrac1N,1$ (for $k=0$,
+$k=1$, $k\ge2$) and Copeland with probability $a_{N,k}(q)$, neither depending on which candidates are correct, so
+$\Delta=\sum_k\pi_k\,[a_{N,k}(q)-v_k]$. Monotonicity in $q$ is Lemma~\ref{lem:monotone} applied given $\varepsilon$. Rule~H returns plurality's answer
+unless all $N$ answers differ, so given $\varepsilon$ its accuracy is $1$ for $k\ge2$, $a_{N,1}(q)$ for $k=1$ and $0$ for $k=0$, at least the larger of
+the two other selectors' conditional accuracies; this gives the dominance claim of Theorem~\ref{M-thm:hybrid} under any joint law. Optimality among all
+rules uses the posterior over which candidate is the lone correct one, which is uniform only for exchangeable candidates; with
+$\Pr(\varepsilon=(1,0,0))=0.9$ and $\Pr(\varepsilon=(0,1,0))=0.1$, always returning $c_0$ beats Rule~H for $q$ near $\tfrac12$. The checks are in
+\texttt{tests/test\_break\_even\_theory.py}.
 
 \emph{Proposition~\ref{M-prop:plugin}.} The vector $(n_1,n_2)/n$ is multinomial, so $\sqrt n\bigl((n_1,n_2)/n-(\pi_1,\pi_2)\bigr)$ is asymptotically
 normal with variances $\pi_i(1-\pi_i)$ and covariance $-\pi_1\pi_2$. The map $(x,y)\mapsto y/x$ has gradient $(-\pi_2/\pi_1^2,\,1/\pi_1)$ at the
