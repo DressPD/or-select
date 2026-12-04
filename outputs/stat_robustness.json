@@ -12,7 +12,8 @@
   },
   "mmlu_unmatched": 0,
   "mmlu_out_of_order": 2,
-  "unscorable_judged_rows": 0
+  "unscorable_judged_rows": 0,
+  "missing_mixed_pair_keys": 0
  },
  "paired": {
   "hom|or": {
@@ -584,11 +585,6 @@
    0.7417357931762865
   ],
   "q_star_single_p": 0.8301080931181735,
-  "q_star_se_delta": 0.022835344492376848,
-  "q_star_delta_ci95": [
-   0.6477713062990853,
-   0.7372858567092027
-  ],
   "kappa_from_icc": 0.5959966816193094,
   "ratio_beta": 1.3719035711241476,
   "q_star_beta_icc": 0.6968497634887958
@@ -628,6 +624,20 @@
   ],
   "mixed_pairs": 116,
   "mixed_pair_problems": 58
+ },
+ "paid_judges": {
+  "Luna": {
+   "problems": 332,
+   "q_soft": 0.64,
+   "predicted_gain_pp": 0.08273092369477923,
+   "observed_gain_pp": -0.5999999999999943
+  },
+  "Haiku": {
+   "problems": 150,
+   "q_soft": 0.71,
+   "predicted_gain_pp": 0.5296888888888892,
+   "observed_gain_pp": 0.6000000000000085
+  }
  },
  "rewardbench": {
   "n": 161,

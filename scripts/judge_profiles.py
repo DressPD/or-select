@@ -106,9 +106,13 @@ def z_se(counts: dict, q_star: float) -> float:
     """Standard error of the plug-in break-even as a Z-estimator: the root of the mean of g_T(q); the limit variance is
     Var(g_T(q*)) / (E g_T'(q*))^2 and the standard error divides its square root by sqrt(n)."""
     n = sum(counts.values())
+    if n == 0 or q_star <= 0.5 + 1e-9 or q_star >= 1 - 1e-9:  # the root sits on the boundary: no asymptotic interval
+        return float("nan")
     mean = sum(c * gap(p, q_star) for p, c in counts.items()) / n
     var = sum(c * (gap(p, q_star) - mean) ** 2 for p, c in counts.items()) / n
     slope = sum(c * gap_derivative(p, q_star) for p, c in counts.items()) / n
+    if abs(slope) < 1e-12:
+        return float("nan")
     return math.sqrt(var / n) / abs(slope)
 
 

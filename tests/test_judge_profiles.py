@@ -148,6 +148,12 @@ class ProfileBreakEven(unittest.TestCase):
 
 
 class ZEstimator(unittest.TestCase):
+    def test_degenerate_samples_give_nan_not_an_exception(self):
+        self.assertTrue(math.isnan(jp.z_se({(3, ()): 40}, 0.5)))  # nothing for a judge to improve: root on the boundary
+        self.assertTrue(math.isnan(jp.z_se({}, 0.7)))
+        counts = {(3, ()): 40, (2, (1,)): 3}  # no problem with one correct candidate: the break-even is at the boundary
+        self.assertTrue(math.isnan(jp.z_se(counts, jp.break_even(counts))))
+
     def test_matches_the_ratio_delta_method_for_distinct_wrong_answers(self):
         n1, n2, n = 32, 42, 532
         counts = {(1, (1, 1)): n1, (2, (1,)): n2, (3, ()): n - n1 - n2}

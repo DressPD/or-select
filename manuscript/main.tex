@@ -923,8 +923,8 @@ significant. The judges' accuracy on mixed pairs, measured on stored soft scores
 $\StLunaHomQ$ for Luna in homogeneous pools, higher than the free judge's but still far below the $0.84$ to $0.99$ that
 Section~\ref{sec:collision} requires for judging beyond ties to pay at the measured collision rates, so the null result
 is again what the model predicts for the gate. Plugging these soft-score accuracies, which are not binary accuracies, into the profile model of
-Section~\ref{sec:mixture-results} predicts gains of $\RobPredLuna$ (Luna) and $\RobPredHaiku$ (Haiku) points, against $\RobObsLuna$ and
-$\RobObsHaiku$ observed, all below the resolution of these samples (Online Supplement Section~\ref{S-sec:robustness}). These are small
+Section~\ref{sec:mixture-results} predicts gains of $\RobPredLuna$ (Luna) and $\RobPredHaiku$ (Haiku) points on the \RobPredNLuna{} and \RobPredNHaiku{}
+problems they judged, against $\RobObsLuna$ and $\RobObsHaiku$ observed, all below the resolution of these samples (Online Supplement Section~\ref{S-sec:robustness}). These are small
 models, coverage is partial, and a frontier-scale judge is not tested.
 
 \begin{table}[htbp]
@@ -1010,11 +1010,11 @@ MMLU-Pro's binary $q$ lies below one half on 28 mixed pairs.
 Proposition~\ref{prop:profile} gives the break-even from the observed answer profiles. Of the \RobCntN{} homogeneous problems,
 \RobKOneTotal{} have exactly one correct candidate, and in \RobKOneCollided{} of these the two wrong candidates give the same wrong
 answer, so plurality is certainly wrong there (Online Supplement Table~\ref{S-tab:profiles}). The break-even is \RobQProf{} (95\%
-cluster-bootstrap interval $[\RobQProfLo,\RobQProfHi]$; Z-estimator interval of Proposition~\ref{prop:plugin}
+cluster-bootstrap interval $[\RobQProfLo,\RobQProfHi]$; i.i.d.\ Z-estimator interval of Proposition~\ref{prop:plugin}
 $[\RobQProfZLo,\RobQProfZHi]$), against \RobQstarEmp{} if wrong answers never repeated (Proposition~\ref{prop:dist-free}) and
 \RobQstarSingle{} from pooled accuracy alone. If judge errors may be arbitrarily dependent, a gain is guaranteed only above \RobQWorst{}
-($[\RobQWorstLo,\RobQWorstHi]$, Proposition~\ref{prop:robust}). The free judge's binary accuracy on the \RobMixPairs{} mixed pairs of the
-stored runs is \RobMixQ\% ($[\RobMixQLo,\RobMixQHi]$), at the independent break-even and below the worst case, which is why the null
+($[\RobQWorstLo,\RobQWorstHi]$, Proposition~\ref{prop:robust}). The free judge's binary accuracy on the \RobMixPairs{} mixed pairs of all homogeneous tracks with
+stored judgments is \RobMixQ\% ($[\RobMixQLo,\RobMixQHi]$; \MixPooledQ\% on the AIME 2025 and MMLU-Pro subset used above), at the independent break-even and below the worst case, which is why the null
 result is what the model predicts.
 
 \begin{table}[htbp]
