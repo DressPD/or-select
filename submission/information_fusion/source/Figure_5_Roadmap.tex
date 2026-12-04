@@ -23,16 +23,16 @@
 % theory row
 \node[th] (m)  at (0,0)     {\textbf{Model}\\ $k$ of $N$ correct,\\ judge right w.p.\ $q$};
 \node[th] (t1) at (3.35,0)  {\textbf{Theorem 4.1}\\ $\Delta(p,q)$, $q^*(p)$\\ ($N=3$)};
-\node[th] (t2) at (6.7,0)   {\textbf{Difficulty mixture}\\ $A(q)/B(q)>\pi_2/\pi_1$\\ {\scriptsize Thm 4.2, Props 4.1--2}};
+\node[th] (t2) at (6.7,0)   {\textbf{Data break-even}\\ $\mathrm{E}\,g_T(q)\ge0$\\ {\scriptsize Props 4.1--4.4}};
 \node[th] (t3) at (10.05,0) {\textbf{Theorem 4.3}\\ vote first, judge\\ only on ties};
 \node[th] (t4) at (13.4,0)  {\textbf{Theorem 4.4}\\ posterior-odds gate\\ (colliding answers)};
 \draw[flow] (m) -- (t1); \draw[flow] (t1) -- (t2); \draw[flow] (t2) -- (t3); \draw[flow] (t3) -- (t4);
 \node[tag,text=orblue,anchor=south west] at ($(m.north west)+(0,0.12)$) {THEORY \hfill Section 4};
 % audit row
 \node[au] (a1) at (0,-3.1)    {\textbf{Stored runs}\\ $k$ per problem,\\ judge matrix $W$};
-\node[au] (a2) at (6.7,-3.1)  {\textbf{Estimate}\\ $n_2/n_1$, $\hat\tau$, $\hat s$,\\ judge accuracy};
+\node[au] (a2) at (6.7,-3.1)  {\textbf{Estimate}\\ answer profiles, $\hat s$,\\ judge accuracy};
 \node[au] (a3) at (10.05,-3.1){\textbf{Test}\\ McNemar, intervals,\\ Holm, TOST};
-\node[au] (a4) at (13.4,-3.1) {\textbf{Findings}\\ null at home,\\ loss in mixed pools,\\ $q^*\approx0.69$};
+\node[au] (a4) at (13.4,-3.1) {\textbf{Findings}\\ null at home,\\ loss in mixed pools,\\ $q^*\in[0.60,0.74]$};
 \draw[flow] (a1) -- (a2); \draw[flow] (a2) -- (a3); \draw[flow] (a3) -- (a4);
 \node[tag,text=ororange,anchor=south west] at ($(a1.north west)+(0,0.12)$) {AUDIT \hfill Sections 5--6};
 % links between the rows

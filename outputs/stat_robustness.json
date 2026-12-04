@@ -593,20 +593,50 @@
   "ratio_beta": 1.3719035711241476,
   "q_star_beta_icc": 0.6968497634887958
  },
+ "profile_breakeven": {
+  "n": 532,
+  "counts": {
+   "(0, (1, 1, 1))": 7,
+   "(0, (2, 1))": 12,
+   "(0, (3,))": 30,
+   "(1, (1, 1))": 12,
+   "(1, (2,))": 20,
+   "(2, (1,))": 42,
+   "(3, ())": 409
+  },
+  "k1_total": 32,
+  "k1_collided": 20,
+  "q_independent": 0.6000000000058208,
+  "q_independent_boot_ci95": [
+   0.5319169547001366,
+   0.6715036880632397
+  ],
+  "q_independent_se_z": 0.03488941492071645,
+  "q_independent_z_ci95": [
+   0.5316167467612165,
+   0.668383253250425
+  ],
+  "q_worst_case": 0.7358490565966349,
+  "q_worst_case_boot_ci95": [
+   0.6874999999708962,
+   0.7903780068445485
+  ],
+  "mixed_pair_accuracy": 0.5948275862068966,
+  "mixed_pair_accuracy_ci95": [
+   0.5,
+   0.6973684210526315
+  ],
+  "mixed_pairs": 116,
+  "mixed_pair_problems": 58
+ },
  "rewardbench": {
   "n": 161,
   "overall_mean_of_category_means": 60.510204081632644,
   "strat_boot_ci95": [
-   53.860544217687064,
-   66.98979591836735
+   53.92857142857142,
+   67.1938775510204
   ],
   "micro": 60.869565217391305,
-  "p_cand": 0.8414786967418547,
-  "q_star": 0.8301080931181734,
-  "p_one_sided_below_qstar": 2.217409229510902e-11,
-  "q_star_empirical": 0.692528581504144,
-  "p_one_sided_micro_exact_below_empirical": 0.014501744972217819,
-  "p_boot_below_empirical": 0.0045995400459954,
   "note": "RewardBench measures human-preference agreement, not the binary correct-vs-wrong q of the theorem."
  }
 }

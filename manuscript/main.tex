@@ -63,7 +63,7 @@
             country={Germany}}
 
 \begin{abstract}
-Intelligent systems built on language models often sample several answers and must return one. Designers can take the most frequent answer (self-consistency voting) at no extra cost, or pay for a pairwise judge that is itself unreliable. We analyze the choice in a finite-pool model and audit it on stored runs. Voting first and consulting the judge only on tied answers is Bayes-optimal in the model and never worse than either voting or judging everywhere, so it needs no judge-accuracy threshold. Judging everywhere pays only above an explicit break-even accuracy (80.35\% at 80\% candidate accuracy for three candidates); when problems differ in difficulty, that break-even depends on an effective-odds ratio of difficulty moments, not on pooled accuracy (about \RobQstarEmp{} on the stored pools). We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over self-consistency (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}), and judging everywhere performs worse in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss (\HybHetBCop{} versus \HybHetCCop{} discordant problems) with only \HybHetCallShare\% of the judge comparisons, but adds no detectable accuracy over voting because exact ties are rare. Universal self-consistency and two paid small judges do not beat voting. When wrong answers collide, a posterior-odds gate gives the judge accuracy needed to overrule a vote; the measured judges stay below it. We close with design guidelines for system builders. The findings concern the tested judge, not stronger judges.
+Intelligent systems built on language models often sample several answers and must return one. Designers can take the most frequent answer (self-consistency voting) at no extra cost, or pay for a pairwise judge that is itself unreliable. We analyze the choice in a finite-pool model and audit it on stored runs. Voting first and consulting the judge only on tied answers is Bayes-optimal in the model and never worse than either voting or judging everywhere, so it needs no judge-accuracy threshold. Judging everywhere pays only above an explicit break-even accuracy (80.35\% at 80\% candidate accuracy for three candidates); when problems differ in difficulty, that break-even depends on the distribution of answer patterns, not on pooled accuracy (\RobQProf{} on the stored pools, at most \RobQWorst{} if judge errors are dependent). We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over self-consistency (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}), and judging everywhere performs worse in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss (\HybHetBCop{} versus \HybHetCCop{} discordant problems) with only \HybHetCallShare\% of the judge comparisons, but adds no detectable accuracy over voting because exact ties are rare. Universal self-consistency and two paid small judges do not beat voting. When wrong answers collide, a posterior-odds gate gives the judge accuracy needed to overrule a vote; the measured judges stay below it. We close with design guidelines. The findings concern the tested judge, not stronger judges.
 \end{abstract}
 
 \begin{keyword}
@@ -115,9 +115,9 @@ posterior-odds gate with a closed-form vote-margin threshold, and the exact accu
 the stored runs in that map (Sections~\ref{sec:collision} and \ref{sec:bayes}). Second, it derives the exact condition under which
 Copeland aggregation of binary comparisons beats plurality: a closed form for $N=3$, enumeration for $N\le7$, and extensions to
 pair-dependent judges and colliding wrong answers (Section~\ref{sec:theory} and Online Supplement). Third, with varying difficulty the
-threshold is governed by an effective-odds ratio, not by pooled accuracy; for three candidates it holds without any independence
-assumption between candidates, and its plug-in estimate is asymptotically normal (Sections~\ref{sec:mixture} and
-\ref{sec:mixture-results}). Fourth, it audits one free-tier judge on six ground-truth benchmarks with paired tests, recovery relative
+threshold is governed by the distribution of answer profiles, not by pooled accuracy; for three candidates it holds without independence
+between candidates and for any wrong-answer pattern, has a worst-case bound for dependent judge errors and an asymptotically normal
+plug-in estimate (Sections~\ref{sec:mixture} and \ref{sec:mixture-results}). Fourth, it audits one free-tier judge on six ground-truth benchmarks with paired tests, recovery relative
 to headroom and weight ablations (Sections~\ref{sec:experiments}--\ref{sec:results}). Fifth, it supplies a composite selector,
 OR-Select, with an exact Kemeny--Young reference and stored judge outputs for offline comparison (Section~\ref{sec:formal-model}),
 and distills design guidelines (Section~\ref{sec:guidelines}).
@@ -334,11 +334,8 @@ Let $x_i$ indicate selection and $v_i$ denote validity. The selector solves
 \max \sum_i x_i\left(w_1Q_i+w_2C_i+w_4K_i-w_3c_i\right)
 \label{eq:selection-obj}
 \end{equation}
-\begin{align}
-\text{s.t.}\quad & \sum_i x_i=1,\qquad x_i\in\{0,1\}, \\
-& x_i\le v_i\quad\text{if some candidate is valid}, \\
-& x_i=0\quad\text{if }Q_i<\text{min\_quality}\quad\text{(optional)}.
-\end{align}
+subject to selecting exactly one candidate ($\sum_i x_i=1$, $x_i\in\{0,1\}$), restricted to valid candidates ($x_i\le v_i$) whenever
+one exists, and optionally excluding candidates with $Q_i<\text{min\_quality}$.
 
 The default $(w_1,w_2,w_4,w_3)=(1,0.2,0.3,0.01)$ was fixed before
 ground-truth runs, without tuning. A hundred-word difference therefore
@@ -389,7 +386,7 @@ $N$, $k$ & candidates per problem; number of them correct & $\pi_k$, $n_k$ & sha
 $p$ & per-candidate accuracy (single-$p$ model) & $A(q)$, $B(q)$ & $(2q-1)(q+1)$ and $(3-2q)(1-q)$ \\
 $q$, $q^*$ & judge accuracy on a mixed pair; its break-even value & $r_F=m_2/m_1$ & effective-odds ratio of difficulty moments \\
 $s$ & share of wrong answers that repeat a shared distractor & $\rho$ & probability that a wrong candidate takes the shared answer (finite-pool thresholds) \\
-$\lambda$ & odds of the leading answer per unit of vote margin & $\tau$ & intra-class correlation of candidate correctness \\
+$\lambda$ & odds of the leading answer per unit of vote margin & $T$, $g_t$ & answer profile of a problem; Copeland-minus-plurality accuracy for profile $t$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -495,43 +492,15 @@ A_J(N,p,q)=\sum_{k=0}^{N}\binom Nk p^k(1-p)^{N-k}a_{N,k}(q).
 \label{eq:judge-general}
 \end{equation}
 With distinct wrong answers, plurality succeeds whenever $k\ge2$ and
-with probability $1/N$ when $k=1$, so
-\begin{equation}
-A_V(N,p)=1-(1-p)^N-(N-1)p(1-p)^{N-1}.
-\label{eq:vote-general}
-\end{equation}
-The computed break-even point equates these two accuracies. This is
+with probability $1/N$ when $k=1$, that is $A_V(N,p)=1-(1-p)^N-(N-1)p(1-p)^{N-1}$. The computed break-even point equates these two accuracies. This is
 exhaustive enumeration of the finite comparison model, not an estimate
 from the benchmark observations; numerical root finding locates the
 crossing to the reported precision. The supplement compares it with an
 independent Monte Carlo calculation.
 
-Table~\ref{tab:threshold-n} illustrates the effect of wrong-answer
-collisions. Shared wrong answers strengthen the competing wrong vote,
-whereas with distinct wrong answers two correct candidates suffice for
-plurality to succeed. The collision model changes the voting calculation;
-its binary judge still uses the stipulated mixed-pair accuracy. Its
-parameter $\rho$ describes a common wrong answer, not arbitrary dependence
-between candidate correctness events.
-
-\begin{table}[htbp]
-\centering
-\caption{Finite-pool break-even binary accuracy $q^*(p,N,\rho)$, computed
-by exhaustive tournament enumeration. A wrong candidate takes a shared
-wrong answer with probability $\rho$, otherwise a distinct wrong answer.}
-\label{tab:threshold-n}
-\small
-\begin{tabular}{rrrrr}
-\toprule
- & \multicolumn{2}{c}{$\rho=0$} & \multicolumn{2}{c}{$\rho=0.5$} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-$N$ & $p=0.5$ & $p=0.8$ & $p=0.5$ & $p=0.8$ \\
-\midrule
-\ThresholdNRows
-\ThresholdNSevenRow
-\bottomrule
-\end{tabular}
-\end{table}
+Online Supplement Table~\ref{S-tab:threshold-n} shows the effect of wrong-answer collisions. Shared wrong answers strengthen
+the competing wrong vote, whereas with distinct wrong answers two correct candidates suffice for plurality to succeed;
+Proposition~\ref{prop:profile} below handles any pattern of repeated wrong answers.
 
 The pair-dependent extension uses a coupling rather than substituting an
 average accuracy. Hold the correctness labels and comparison random
@@ -565,16 +534,13 @@ is the unique root of $A/B=r_F$ and increases with $r_F$.
 The pooled threshold of Theorem~\ref{thm:threshold} is the special case
 $F=\delta_{\bar p}$, where $r_F=\bar p/(1-\bar p)$. Dispersion changes $r_F$, so two
 benchmarks with the same mean accuracy can have different break-even
-judges; Table~\ref{tab:mixture} gives Beta examples. A problem set needs no
+judges; Online Supplement Table~\ref{S-tab:mixture} gives Beta examples. A problem set needs no
 parametric $F$: if problem $i$ has $k_i$ of 3 candidates correct, the
 conditional accuracy of Copeland is $a_{k_i}(q)$ (closed forms in the proof of
 Theorem~\ref{thm:threshold}) and that of plurality is $0,\tfrac13,1,1$ for $k_i=0,\dots,3$.
 Averaging over the observed $k_i$ gives a prediction that uses the
 problems' own difficulty (Section~\ref{sec:mixture-results}).
 
-For Beta-distributed difficulty the ratio has the closed form $r_F=(\alpha+1)/(\beta+1)$, that is
-$r_F=\bigl((1-\tau)\bar p+\tau\bigr)/\bigl((1-\tau)(1-\bar p)+\tau\bigr)$ for mean $\bar p$ and intra-class correlation
-$\tau=1/(\alpha+\beta+1)$ (Online Supplement Section~\ref{S-sec:s-new-proofs}).
 
 \begin{proposition}[Break-even without independence]
 \label{prop:dist-free}
@@ -587,35 +553,39 @@ $A(q)/B(q)>\pi_2/\pi_1$ (for $\pi_1>0$). Dependence between candidates matters o
 candidates; Theorem~\ref{thm:mixture} is the case $\pi_1=3m_1$, $\pi_2=3m_2$ of conditional independence given difficulty.
 \end{proposition}
 
-The argument does not use $N=3$: for any $N$, $\Delta(q)=\sum_k\pi_k\,[a_{N,k}(q)-v_k]$, with $a_{N,k}$ as in
-Equation~\eqref{eq:judge-general} and $v_k=0,\tfrac1N,1$ for $k=0,1,\ge2$. It is nondecreasing in $q$ (monotone coupling, label by
+The argument does not use $N=3$: for any $N$, $\Delta(q)=\sum_k\pi_k\,[a_{N,k}(q)-\nu_k]$, with $a_{N,k}$ as in
+Equation~\eqref{eq:judge-general} and $\nu_k=0,\tfrac1N,1$ for $k=0,1,\ge2$. It is nondecreasing in $q$ (monotone coupling, label by
 label; Online Supplement), so the break-even is its smallest root.
+
+Real pools violate the other assumption as well: wrong candidates often repeat the same wrong answer. Call the \emph{profile} $t$ of a
+problem the number $k$ of correct candidates together with the sizes of the groups of identical wrong answers.
+
+\begin{proposition}[Break-even for any wrong-answer pattern]
+\label{prop:profile}
+For any joint law of the profile $T$ (any dependence between candidates, any pattern of repeated wrong answers) and independent
+comparisons, $\Delta(q)=\mathbb{E}\,g_T(q)$ with $g_t(q)=a_{N,k}(q)-\nu_t$, where $\nu_t$ is plurality's accuracy for profile $t$, and each
+$g_t$ is nondecreasing in $q$. For $N=3$ let $\pi_{1d}$ and $\pi_{1c}$ be the probabilities of one correct candidate with different and with
+identical wrong answers; then
+$\Delta(q)=\tfrac13\bigl[\pi_{1d}A(q)+\pi_{1c}(2q^2+q)-\pi_2B(q)\bigr]$.
+\end{proposition}
 
 \begin{proposition}[Plug-in break-even]
 \label{prop:plugin}
-Let problems be i.i.d. with $\pi_1>0$, and let $\hat q^*$ solve $A(q)/B(q)=n_2/n_1$. Then $\hat q^*\to q^*$ almost surely and
-$\sqrt n\,(\hat q^*-q^*)\Rightarrow\mathcal N(0,\sigma^2)$ with
-$\sigma^2=\pi_2(\pi_1+\pi_2)\big/\bigl(\pi_1^{3}\,h'(q^*)^{2}\bigr)$, where $h=A/B$ and $h'=(A'B-AB')/B^2$ with $A'=4q+1$,
-$B'=4q-5$. The percentile bootstrap over problems is consistent for this limit.
+Let problems be i.i.d. and let $\hat q^*$ be the smallest root of $n^{-1}\sum_i g_{T_i}(q)$. If $\Delta$ has a simple root $q^*$ with
+$\Delta'(q^*)>0$, then $\hat q^*\to q^*$ almost surely and $\sqrt n(\hat q^*-q^*)\Rightarrow\mathcal N(0,\sigma^2)$ with
+$\sigma^2=\mathrm{Var}\,g_T(q^*)\big/\bigl(\mathbb{E}\,g_T'(q^*)\bigr)^2$. The percentile bootstrap over problems is consistent.
+\end{proposition}
+
+\begin{proposition}[Dependence between judge errors]
+\label{prop:robust}
+Let $N=3$ and let the three comparisons have any joint law given the labels with the stated marginals (accuracy $q$ on mixed pairs, fair
+coins otherwise). Copeland's accuracy given $k$ correct candidates lies in $[2q-1,q]$ for $k=1$ and in $[q,1]$ for $k=2$, and both ends
+are attained. Hence judging everywhere beats voting under every such dependence if and only if
+$q\ge q_{\mathrm{rob}}=\dfrac{4\pi_{1d}+3\pi_{1c}+3\pi_2}{3(2\pi_{1d}+2\pi_{1c}+\pi_2)}$, whereas for every $q\ge\tfrac12$ some dependence
+makes it never worse than voting.
 \end{proposition}
 
 The proofs are in Online Supplement Section~\ref{S-sec:s-new-proofs}.
-
-\begin{table}[htbp]
-\centering
-\caption{Break-even binary accuracy $q^*_F$ when $p\sim\mathrm{Beta}$ with mean $\bar p$
-and concentration $\kappa$ (smaller $\kappa$ means more dispersed difficulty);
-the last column is the single-$p$ threshold at $\bar p$.}
-\label{tab:mixture}
-\small
-\begin{tabular}{rrrrrr}
-\toprule
-$\bar p$ & $\kappa=1$ & $\kappa=2$ & $\kappa=5$ & $\kappa=20$ & $p\equiv\bar p$ \\
-\midrule
-\MixtureThresholdRows
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Vote first, judge only on ties}
 \label{sec:hybrid}
@@ -952,10 +922,10 @@ $p\StLunaHetUP$); with Haiku, $\StHaikuHomUAcc\%$ against $\StHaikuHomUSC\%$ in 
 significant. The judges' accuracy on mixed pairs, measured on stored soft scores, is $\StHaikuHomQ$ for Haiku and
 $\StLunaHomQ$ for Luna in homogeneous pools, higher than the free judge's but still far below the $0.84$ to $0.99$ that
 Section~\ref{sec:collision} requires for judging beyond ties to pay at the measured collision rates, so the null result
-is again what the model predicts for the gate. Against the break-even of Proposition~\ref{prop:dist-free} ($\RobQstarEmp$, interval
-$[\RobQstarLo,\RobQstarHi]$) these soft-score accuracies are not binary accuracies and lie inside or below the interval, so the model
-does not predict a clear gain from judging everywhere either. These are small models, coverage is partial, and a frontier-scale
-judge is not tested.
+is again what the model predicts for the gate. Plugging these soft-score accuracies, which are not binary accuracies, into the profile model of
+Section~\ref{sec:mixture-results} predicts gains of $\RobPredLuna$ (Luna) and $\RobPredHaiku$ (Haiku) points, against $\RobObsLuna$ and
+$\RobObsHaiku$ observed, all below the resolution of these samples (Online Supplement Section~\ref{S-sec:robustness}). These are small
+models, coverage is partial, and a frontier-scale judge is not tested.
 
 \begin{table}[htbp]
 \centering
@@ -1037,14 +1007,15 @@ $\MixPooledGapObs$ (Table~\ref{tab:mixture-emp}). The sample is small and $q$ is
 same rows, so this is a plug-in consistency check, not out-of-sample validation;
 MMLU-Pro's binary $q$ lies below one half on 28 mixed pairs.
 
-Proposition~\ref{prop:dist-free} gives a break-even from the observed difficulty alone, whatever the dependence between candidates.
-Of the \RobCntN{} homogeneous problems, \RobCntOne{} have exactly one correct candidate and \RobCntTwo{} exactly two, so
-$n_2/n_1=\RobRatio$ and the plug-in break-even is $\RobQstarEmp$ (95\% cluster-bootstrap interval $[\RobQstarLo,\RobQstarHi]$;
-delta-method interval of Proposition~\ref{prop:plugin} $[\RobQstarDeltaLo,\RobQstarDeltaHi]$), against $\RobQstarSingle$ from
-pooled accuracy alone; the Beta route with $\hat\tau=\RobHomRho$ (about \RobHomNeff{} effective votes of three) gives
-$\RobQstarBeta$. A judge therefore needs binary accuracy near $0.7$, not the single-$p$ $0.8$. The free judge's mixed-pair accuracy
-($\MixPooledQ\%$) and RewardBench score (\RBOverallAcc\%, interval $[\RobRBLo,\RobRBHi]$) remain below it, although RewardBench
-measures agreement with human preference, not the model's binary parameter.
+Proposition~\ref{prop:profile} gives the break-even from the observed answer profiles. Of the \RobCntN{} homogeneous problems,
+\RobKOneTotal{} have exactly one correct candidate, and in \RobKOneCollided{} of these the two wrong candidates give the same wrong
+answer, so plurality is certainly wrong there (Online Supplement Table~\ref{S-tab:profiles}). The break-even is \RobQProf{} (95\%
+cluster-bootstrap interval $[\RobQProfLo,\RobQProfHi]$; Z-estimator interval of Proposition~\ref{prop:plugin}
+$[\RobQProfZLo,\RobQProfZHi]$), against \RobQstarEmp{} if wrong answers never repeated (Proposition~\ref{prop:dist-free}) and
+\RobQstarSingle{} from pooled accuracy alone. If judge errors may be arbitrarily dependent, a gain is guaranteed only above \RobQWorst{}
+($[\RobQWorstLo,\RobQWorstHi]$, Proposition~\ref{prop:robust}). The free judge's binary accuracy on the \RobMixPairs{} mixed pairs of the
+stored runs is \RobMixQ\% ($[\RobMixQLo,\RobMixQHi]$), at the independent break-even and below the worst case, which is why the null
+result is what the model predicts.
 
 \begin{table}[htbp]
 \centering
@@ -1145,9 +1116,8 @@ comparisons that judging every problem requires, and it removed the heterogeneou
 loss of judging everywhere (Section~\ref{sec:hybrid-results}).
 \item \textbf{Replace voting by judging everywhere only above a measured break-even.}
 Estimate the judge's binary accuracy on mixed pairs from a labeled sample, then compare it
-with the break-even computed from the observed distribution of correct candidates per problem
-(Theorem~\ref{thm:mixture}); pooled accuracy misstates it (for three candidates it depends only on the ratio of problems with two
-correct candidates to problems with one, Proposition~\ref{prop:dist-free}), and a judge near chance never qualifies.
+with the break-even computed from the observed answer profiles (Proposition~\ref{prop:profile}) and, if judge errors may be
+correlated, with its worst case (Proposition~\ref{prop:robust}); pooled accuracy misstates it, and a judge near chance never qualifies.
 \item \textbf{Measure collisions before widening the gate.} Estimate the share $s$ of wrong
 answers that repeat another wrong answer and the judge's accuracy on mixed pairs. Scattered wrong
 answers argue for judging ties only; concentrated wrong answers lower the break-even enough to
@@ -1208,9 +1178,10 @@ not randomly sampled, and mixed-pair measurements are sparse on several
 tracks. Candidate-order voting ties can favor particular generators in the
 round-robin pool. The reported results describe the generation, extraction
 and retry protocols of Section~\ref{sec:experiments}. The theory assumes
-conditionally independent comparisons with one judge accuracy; the thresholds hold for any dependence between candidates
-(Proposition~\ref{prop:dist-free}), while vote-first optimality (Theorem~\ref{thm:hybrid}) needs exchangeable and the gate
-(Theorem~\ref{thm:bayes-gate}) independent candidates; the collision model does not model general correlated errors.
+conditionally independent comparisons with one judge accuracy; the thresholds hold for any dependence between candidates and any pattern of wrong answers (Propositions~\ref{prop:dist-free}
+and \ref{prop:profile}), and for dependent judge errors through the worst-case bound of Proposition~\ref{prop:robust}
+($N=3$), while vote-first optimality (Theorem~\ref{thm:hybrid}) needs exchangeable and the gate (Theorem~\ref{thm:bayes-gate})
+independent candidates; the collision model does not model general correlated errors.
 
 \section{Conclusion}
 
