@@ -80,8 +80,12 @@ Delta(p,q) = p*(1-p)*[(1-p)*(2*q-1)*(q+1) - p*(3-2*q)*(1-q)]
 ```
 
 At `p=0.8`, break-even accuracy is `q*=0.8035152756999545`. The formula also
-quantifies gain, not just its sign. The correlated-wrong-answer extension models
-a specific collision mechanism; it is not a general model of dependent errors.
+quantifies gain, not just its sign. The single-`p` formula is a special case: the break-even is
+set by the distribution of answer profiles (number correct and the pattern of repeated wrong answers),
+holds for any dependence between candidates, and is bounded under arbitrary dependence between judge
+errors (`scripts/judge_profiles.py`, Propositions 4.1 to 4.4 of the paper). On the stored homogeneous
+pools it is 0.60 (0.69 if wrong answers never repeated; at most 0.74 under any judge-error dependence).
+The single-attractor collision model remains the model behind the posterior-odds gate.
 
 The actual pipeline averages soft preferences and adds confidence, consistency
 and cost. Its mean correct-directed weight is **not** the theorem's Bernoulli
