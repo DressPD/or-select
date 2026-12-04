@@ -2,7 +2,7 @@
 
 - [x] Manuscript length 34 pages (limit 35, including figures, tables, references)
 - [x] 48 references (limit 50)
-- [x] 5 highlights, longest 78 characters (3 to 5 bullets, 85 characters)
+- [x] 5 highlights, longest 83 characters (3 to 5 bullets, 85 characters)
 - [x] abstract about 247 words (limit 250; macro values counted as one word)
 
 Author actions that cannot be automated:
