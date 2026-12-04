@@ -355,6 +355,19 @@ def q_from_ratio(r: float) -> float:
     return (lo + hi) / 2
 
 
+def h_prime(q: float) -> float:
+    """Derivative of h = A/B with A=(2q-1)(q+1), B=(3-2q)(1-q): h' = (A'B - AB')/B^2, A' = 4q+1, B' = 4q-5."""
+    a, b = (2 * q - 1) * (q + 1), (3 - 2 * q) * (1 - q)
+    return ((4 * q + 1) * b - a * (4 * q - 5)) / b**2
+
+
+def qstar_delta_se(n1: int, n2: int, n: int) -> float:
+    """Delta-method standard error of the plug-in break-even (Proposition: plug-in break-even):
+    Var(r_hat) = pi2 (pi1 + pi2) / (n pi1^3), q_hat* = h^{-1}(r_hat), so se = sqrt(Var(r_hat)) / h'(q_hat*)."""
+    p1, p2 = n1 / n, n2 / n
+    return math.sqrt(p2 * (p1 + p2) / (n * p1**3)) / h_prime(q_from_ratio(n2 / n1))
+
+
 def empirical_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict:
     """Distribution-free break-even for N=3 pools. With n_k problems having exactly k correct candidates,
     Delta(q) = [n1*A(q) - n2*B(q)] / (3n), so judging everywhere beats plurality iff A/B > n2/n1 (Theorem 2 with F = the
@@ -383,7 +396,10 @@ def empirical_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict
             qs.append(q_from_ratio(c2 / c1))
     return {"n": len(rows), "counts_k0_k3": cnt, "pbar": pbar, "ratio_n2_n1": n2 / n1,
             "q_star_empirical": q_from_ratio(n2 / n1), "q_star_ci95": list(pct_ci(qs, 0.025, 0.975)),
-            "q_star_single_p": q_star(pbar)}
+            "q_star_single_p": q_star(pbar),
+            "q_star_se_delta": qstar_delta_se(n1, n2, len(rows)),
+            "q_star_delta_ci95": [q_from_ratio(n2 / n1) - 1.96 * qstar_delta_se(n1, n2, len(rows)),
+                                  q_from_ratio(n2 / n1) + 1.96 * qstar_delta_se(n1, n2, len(rows))]}
 
 
 def rewardbench(outdir: Path, boot: int, rng: random.Random, p_cand: float, q_emp: float | None = None) -> dict:
@@ -461,7 +477,8 @@ def write_macros(res: dict, dest: Path, margin: float) -> None:
     b = res.get("breakeven") or {}
     if b:
         L += [f"\\def\\RobQstarEmp{{{b['q_star_empirical']:.3f}}}", f"\\def\\RobQstarLo{{{b['q_star_ci95'][0]:.3f}}}", f"\\def\\RobQstarHi{{{b['q_star_ci95'][1]:.3f}}}",
-              f"\\def\\RobQstarSingle{{{b['q_star_single_p']:.3f}}}", f"\\def\\RobQstarBeta{{{b.get('q_star_beta_icc', float('nan')):.3f}}}",
+              f"\\def\\RobQstarSingle{{{b['q_star_single_p']:.3f}}}",
+              f"\\def\\RobQstarDeltaLo{{{b['q_star_delta_ci95'][0]:.3f}}}", f"\\def\\RobQstarDeltaHi{{{b['q_star_delta_ci95'][1]:.3f}}}", f"\\def\\RobQstarBeta{{{b.get('q_star_beta_icc', float('nan')):.3f}}}",
               f"\\def\\RobRatio{{{b['ratio_n2_n1']:.2f}}}", f"\\def\\RobCntOne{{{b['counts_k0_k3'][1]}}}", f"\\def\\RobCntTwo{{{b['counts_k0_k3'][2]}}}",
               f"\\def\\RobCntN{{{b['n']}}}", f"\\def\\RobPbar{{{100 * b['pbar']:.1f}}}"]
     rb = res.get("rewardbench") or {}

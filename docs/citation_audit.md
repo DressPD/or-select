@@ -95,3 +95,6 @@ Only Miller is cited in the main text (the journal allows 50 references); the ot
 added to Kemeny (1959, JSTOR) and Coppersmith et al. (2010, DBLP record; no DOI confirmed). Every cited key is defined and
 every entry in the bibliography is cited. Fagerland et al. (2013), already cited for the exact McNemar test, recommends the
 mid-$p$ version, which the paper now also reports.
+
+After the theory pass the sequential-judging block moved to the supplement, so the Wald (1948) and Arrow et al. (1949) references are
+cited there only; the main-text bibliography has 48 references.

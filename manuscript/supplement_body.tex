@@ -250,12 +250,29 @@ rational arithmetic for $N=3,4$ over a grid of $p$ and $q\ge\tfrac12$; for $N=5,
 Copeland in floating point. \texttt{scripts/difficulty\_mixture.py} checks the mixture closed form against numerical integration
 over Beta densities.
 
-\emph{Corollary~\ref{M-cor:breakeven}.} (i) For a Beta density, $\mathbb{E}[p^a(1-p)^b]=B(\alpha+a,\beta+b)/B(\alpha,\beta)$, so $m_1=\alpha\beta(\beta+1)/D$ and
+\emph{Beta closed form (Section~\ref{M-sec:mixture}).} For a Beta density, $\mathbb{E}[p^a(1-p)^b]=B(\alpha+a,\beta+b)/B(\alpha,\beta)$, so $m_1=\alpha\beta(\beta+1)/D$ and
 $m_2=\alpha(\alpha+1)\beta/D$ with the same $D=(\alpha+\beta)(\alpha+\beta+1)(\alpha+\beta+2)$; the ratio is $(\alpha+1)/(\beta+1)$.
-Substituting $\alpha=\bar p(1-\rho)/\rho$ and $\beta=(1-\bar p)(1-\rho)/\rho$ gives the second form. (ii) Conditional on $k$, Copeland's
-accuracy is $a_k(q)$ and plurality's is $0,\tfrac13,1,1$ (proof of Theorem~\ref{M-thm:threshold}). Only $k=1,2$ contribute:
-$a_1-\tfrac13=A(q)/3$ and $a_2-1=-B(q)/3$. Averaging over the problem set gives the stated gap; $A/B$ increases from $0$ to $\infty$ on
-$(\tfrac12,1)$, so the root is unique.
+Substituting $\alpha=\bar p(1-\tau)/\tau$ and $\beta=(1-\bar p)(1-\tau)/\tau$ gives the second form.
+
+\emph{Proposition~\ref{M-prop:dist-free}.} Condition on the correctness vector $\varepsilon\in\{0,1\}^3$ with $k$ ones. Correct candidates share one
+answer and wrong answers are distinct, so plurality is correct with probability $0,\tfrac13,1,1$ for $k=0,\dots,3$, whichever candidates are
+correct. The three comparisons are conditionally independent given $\varepsilon$ with the same law for every $\varepsilon$ having the same $k$
+(a mixed pair favors the correct candidate with probability $q$, a same-class pair is a fair coin), and ties are broken uniformly, so Copeland's
+accuracy given $\varepsilon$ is $a_k(q)$ from the proof of Theorem~\ref{M-thm:threshold}, again free of which candidates are correct. Averaging over the
+joint law of $\varepsilon$ gives $\Delta=\sum_k\pi_k\,(a_k-\text{plurality}_k)$; since $a_0=0$, $a_3=1$, $a_1-\tfrac13=A(q)/3$ and
+$a_2-1=-B(q)/3$, this equals $[\pi_1A(q)-\pi_2B(q)]/3$. Because $A/B$ increases from $0$ to $\infty$ on $(\tfrac12,1)$, the sign of $\Delta$
+changes once, at the root of $A/B=\pi_2/\pi_1$. Under conditional independence given difficulty $p$ the probabilities are
+$\pi_1=3\,\mathbb{E}[p(1-p)^2]$ and $\pi_2=3\,\mathbb{E}[p^2(1-p)]$, which is Theorem~\ref{M-thm:mixture}.
+
+\emph{Proposition~\ref{M-prop:plugin}.} The vector $(n_1,n_2)/n$ is multinomial, so $\sqrt n\bigl((n_1,n_2)/n-(\pi_1,\pi_2)\bigr)$ is asymptotically
+normal with variances $\pi_i(1-\pi_i)$ and covariance $-\pi_1\pi_2$. The map $(x,y)\mapsto y/x$ has gradient $(-\pi_2/\pi_1^2,\,1/\pi_1)$ at the
+limit, so the delta method gives $\sqrt n(\hat r-r)\Rightarrow\mathcal N(0,\sigma_r^2)$ with
+$\sigma_r^2=\pi_2(1-\pi_2)/\pi_1^2+\pi_2^2(1-\pi_1)/\pi_1^3+2\pi_2^2/\pi_1^2=\pi_2(\pi_1+\pi_2)/\pi_1^3$. On $(\tfrac12,1)$ we have $A>0$,
+$B>0$, $A'=4q+1>0$ and $B'=4q-5<0$, so $h=A/B$ has $h'=(A'B-AB')/B^2>0$ and is a $C^1$ bijection onto $(0,\infty)$. Hence
+$\hat q^*=h^{-1}(\hat r)$ is strongly consistent (law of large numbers and continuity) and, by the delta method again,
+$\sqrt n(\hat q^*-q^*)\Rightarrow\mathcal N\bigl(0,\sigma_r^2/h'(q^*)^2\bigr)$. The statement for the bootstrap is the delta method for the
+bootstrap applied to the same smooth map. Resampling clusters instead of problems, as in the main results, accounts for within-cluster
+dependence that this i.i.d. statement ignores.
 
 \section{Additional selectors}
 \label{sec:baselines}
@@ -573,8 +590,8 @@ $\{\text{correct},\text{distractor},\text{unique}\}^N$ for $N\le7$ and several $
 \begin{proof}[Proof of the odds formula in Theorem~\ref{M-thm:bayes-gate}]
 Let the two largest classes have sizes $m_1\ge m_2\ge2$ and let the other classes be $u$ singletons. By Lemma~\ref{lem:posterior},
 $L_1=p^{m_1}(1-p)^{N-m_1}s^{m_2}(1-s)^u$ and $L_2=p^{m_2}(1-p)^{N-m_2}s^{m_1}(1-s)^u$, hence
-$\pi_1/\pi_2=L_1/L_2=\bigl(p/((1-p)s)\bigr)^{m_1-m_2}=\rho^{m_1-m_2}$.
-The gate compares iff $q\pi_2>(1-q)\pi_1$, that is $\pi_1/\pi_2<q/(1-q)$, that is $(m_1-m_2)\log\rho<\log(q/(1-q))$.
+$\pi_1/\pi_2=L_1/L_2=\bigl(p/((1-p)s)\bigr)^{m_1-m_2}=\lambda^{m_1-m_2}$.
+The gate compares iff $q\pi_2>(1-q)\pi_1$, that is $\pi_1/\pi_2<q/(1-q)$, that is $(m_1-m_2)\log\lambda<\log(q/(1-q))$.
 \end{proof}
 
 \begin{proof}[Proof of the gain formula in Theorem~\ref{M-thm:bayes-gate}]
@@ -601,6 +618,77 @@ probability ratio test with a linear sampling cost \citep{wald1948optimum,arrow1
 $\pi_0>0$ the premise of that result does not hold exactly; we verified by exhaustive computation on several parameter sets
 (tests in \texttt{tests/test\_bayes\_gate.py}) that for every number of comparisons used the set of win differences at which
 the policy continues is an interval. We do not claim a proof of this interval property for $\pi_0>0$.
+
+Table~\ref{tab:bayes-gate} compares the Bayes gate with the margin-gated duels.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact accuracy (\%) and expected judge comparisons per problem (in parentheses) at $N=5$. $G_t$: margin-gated duel;
+Bayes gate: Theorem~\ref{M-thm:bayes-gate} with $c=0$.}
+\label{tab:bayes-gate}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$p$ & $s$ & $q$ & Plurality & $G_0$ & $G_1$ & $G_\infty$ & Bayes gate \\
+\midrule
+\BayesRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bayes-thr} gives the margin threshold of Theorem~\ref{M-thm:bayes-gate} at the collision rates measured on the stored runs.
+
+\begin{table}[htbp]
+\centering
+\caption{Largest vote margin (exclusive bound) that a judge of accuracy $q$ should overrule, from~\eqref{M-eq:margin-threshold}:
+a margin $m_1-m_2$ below the entry is compared, otherwise the vote stands.}
+\label{tab:bayes-thr}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$p$ & $s$ & $q=0.6$ & $0.7$ & $0.8$ & $0.9$ & $0.95$ & $0.99$ \\
+\midrule
+\BayesThrRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:collision-be} lists the judge accuracy at which always judging the two largest classes matches plurality, by
+collision share $s$.
+
+\begin{table}[htbp]
+\centering
+\caption{Smallest judge accuracy $q$ for which always judging the two largest classes
+($G_\infty$) matches plurality at $N=\CollN$ (``none'': no $q\le1$ suffices).}
+\label{tab:collision-be}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$p$ & $s=0$ & $s=0.5$ & $s=0.9$ \\
+\midrule
+\CollBERows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bayes-seq} compares the single-comparison gate with the exactly optimal sequential policy. The sequential gains assume
+independent comparisons of the same two classes; a deterministic judge repeated on the same prompt is not independent, so they are an upper
+bound that needs fresh randomness, for example varied prompts or sampling temperatures.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-comparison Bayes gate against optimal sequential judging at $N=5$, $p=s=0.5$ (accuracy \%, expected comparisons
+in parentheses; at most nine comparisons per problem; independent comparisons assumed).}
+\label{tab:bayes-seq}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$q$ & $c$ & Plurality & Single comparison & Sequential \\
+\midrule
+\BayesSeqRows
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Selector internals, ablations and the Kemeny--Young reference}
 \label{sec:selector-internals}
@@ -805,11 +893,11 @@ $\RobHetAccSC$, $\RobHetAccH$, $\RobHetAccOR$ and $\RobHetAccCop\%$ in heterogen
 \paragraph{Candidate dependence and effective votes}
 Within each track, the number of correct candidates per problem is overdispersed relative to an independent binomial with the
 track's accuracy (Monte Carlo test: $p\RobHomOverP$ in homogeneous and $p\RobHetOverP$ in heterogeneous pools, the smallest attainable value). The method-of-moments intra-class correlation is
-$\hat\rho=\RobHomRho$ (95\% interval $[\RobHomRhoLo,\RobHomRhoHi]$) for $N=\RobHomN$ and $\RobHetRho$
+$\hat\tau=\RobHomRho$ (95\% interval $[\RobHomRhoLo,\RobHomRhoHi]$) for $N=\RobHomN$ and $\RobHetRho$
 ($[\RobHetRhoLo,\RobHetRhoHi]$) for $N=\RobHetN$, which corresponds to about \RobHomNeff{} and \RobHetNeff{} effective independent
-votes through $N/(1+(N-1)\hat\rho)$. This is the problem-difficulty dispersion that Theorem~\ref{M-thm:mixture} models, not a
+votes through $N/(1+(N-1)\hat\tau)$. This is the problem-difficulty dispersion that Theorem~\ref{M-thm:mixture} models, not a
 violation of independence given each problem's difficulty; it is the reason the single-$p$ threshold of
-Theorem~\ref{M-thm:threshold} overstates the break-even on these pools (Corollary~\ref{M-cor:breakeven}).
+Theorem~\ref{M-thm:threshold} overstates the break-even on these pools (Proposition~\ref{M-prop:dist-free}).
 
 Rank-based omnibus tests across datasets \citep{demsar2006} are not used: six tracks give them little power, and the
 problem-level tests above are more informative.

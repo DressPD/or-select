@@ -108,28 +108,27 @@ reference. The probabilistic analysis then asks a separate question: under
 a specified model of correct and incorrect answers, how accurate must
 binary comparisons be for their Copeland winner to outperform voting?
 
-The paper makes five contributions. First, it proves that voting first and
-judging only on ties is Bayes-optimal in a finite-pool model and weakly
-dominates both plurality and judging everywhere, and it measures the judge
-comparisons this saves on stored runs (Sections~\ref{sec:hybrid} and
-\ref{sec:hybrid-results}); with colliding wrong answers it gives the exact
-accuracy and judge cost of margin-gated judging and the judge accuracy each
-collision level requires, and locates the stored runs in that map
-(Section~\ref{sec:collision}); it proves that the Bayes-optimal comparison rule is a posterior-odds gate whose vote-margin
-threshold has a closed form, and solves the sequential version exactly (Section~\ref{sec:bayes}). Second, it derives the exact condition under which
-binary pairwise judging with Copeland aggregation beats plurality voting: a
-closed form for $N=3$, enumeration for $N\le7$, and extensions to
-pair-dependent judges and colliding wrong answers (Section~\ref{sec:theory} and
-Online Supplement). Third, it shows that when problems differ in difficulty this
-threshold is governed by an effective-odds ratio of difficulty moments, not by
-pooled accuracy, and tests the per-problem prediction on stored judgments
-(Sections~\ref{sec:mixture} and \ref{sec:mixture-results}). Fourth, it audits
-one free-tier judge on six ground-truth benchmarks using paired tests, recovery
-relative to available headroom and weight ablations
-(Sections~\ref{sec:experiments}--\ref{sec:results}). Fifth, it supplies a composite
-selector, OR-Select, with an exact Kemeny--Young reference and stored judge
-outputs for offline comparison (Section~\ref{sec:formal-model}), and distills the
-results into design guidelines (Section~\ref{sec:guidelines}).
+The paper makes five contributions (Figure~\ref{fig:roadmap}). First, voting first and judging only on ties is Bayes-optimal in a
+finite-pool model and weakly dominates both plurality and judging everywhere, using a fraction of the judge comparisons on stored runs
+(Sections~\ref{sec:hybrid} and \ref{sec:hybrid-results}); with colliding wrong answers the Bayes-optimal comparison rule is a
+posterior-odds gate with a closed-form vote-margin threshold, and the exact accuracy and judge cost of margin-gated judging locate
+the stored runs in that map (Sections~\ref{sec:collision} and \ref{sec:bayes}). Second, it derives the exact condition under which
+Copeland aggregation of binary comparisons beats plurality: a closed form for $N=3$, enumeration for $N\le7$, and extensions to
+pair-dependent judges and colliding wrong answers (Section~\ref{sec:theory} and Online Supplement). Third, with varying difficulty the
+threshold is governed by an effective-odds ratio, not by pooled accuracy; for three candidates it holds without any independence
+assumption between candidates, and its plug-in estimate is asymptotically normal (Sections~\ref{sec:mixture} and
+\ref{sec:mixture-results}). Fourth, it audits one free-tier judge on six ground-truth benchmarks with paired tests, recovery relative
+to headroom and weight ablations (Sections~\ref{sec:experiments}--\ref{sec:results}). Fifth, it supplies a composite selector,
+OR-Select, with an exact Kemeny--Young reference and stored judge outputs for offline comparison (Section~\ref{sec:formal-model}),
+and distills design guidelines (Section~\ref{sec:guidelines}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Figure_5_Roadmap.pdf}
+\caption{Roadmap. The theory (top) fixes when a judge can beat voting and where to consult it; the audit (bottom) measures the
+quantities the theory needs on stored runs and tests the resulting predictions with paired statistics.}
+\label{fig:roadmap}
+\end{figure}
 
 The problem is one of decision-level fusion: the candidates are noisy sources that
 each state an answer, a vote fuses them for free, and a pairwise judge is a costly
@@ -377,6 +376,24 @@ correctness. The formulation and the guarantee are in Online Supplement Section~
 \section{When can a judge beat voting? Pairwise-accuracy thresholds}
 \label{sec:theory}
 
+\begin{table}[htbp]
+\centering
+\caption{Notation for Sections~\ref{sec:theory}--\ref{sec:results}; each symbol keeps one meaning.}
+\label{tab:notation}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lXlX@{}}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$N$, $k$ & candidates per problem; number of them correct & $\pi_k$, $n_k$ & share and count of problems with exactly $k$ correct \\
+$p$ & per-candidate accuracy (single-$p$ model) & $A(q)$, $B(q)$ & $(2q-1)(q+1)$ and $(3-2q)(1-q)$ \\
+$q$, $q^*$ & judge accuracy on a mixed pair; its break-even value & $r_F=m_2/m_1$ & effective-odds ratio of difficulty moments \\
+$s$ & share of wrong answers that repeat a shared distractor & $\rho$ & probability that a wrong candidate takes the shared answer (finite-pool thresholds) \\
+$\lambda$ & odds of the leading answer per unit of vote margin & $\tau$ & intra-class correlation of candidate correctness \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \paragraph{Model} Three candidates are independently correct with probability
 $p$, all correct candidates share the same final answer, and wrong answers
 are pairwise distinct. Plurality voting breaks answer ties uniformly.
@@ -555,17 +572,30 @@ Theorem~\ref{thm:threshold}) and that of plurality is $0,\tfrac13,1,1$ for $k_i=
 Averaging over the observed $k_i$ gives a prediction that uses the
 problems' own difficulty (Section~\ref{sec:mixture-results}).
 
-\begin{corollary}[Closed-form and plug-in break-even]
-\label{cor:breakeven}
-(i) If $p\sim\mathrm{Beta}(\alpha,\beta)$, then $r_F=(\alpha+1)/(\beta+1)$. With mean $\bar p$ and intra-class correlation
-$\rho=1/(\alpha+\beta+1)$ this is
-$r_F=\bigl((1-\rho)\bar p+\rho\bigr)/\bigl((1-\rho)(1-\bar p)+\rho\bigr)$, which tends to $\bar p/(1-\bar p)$ as $\rho\to0$.
-(ii) Let $N=3$ and let $n_k$ problems have exactly $k$ correct candidates, $n_1>0$. In the model conditional on each problem's $k$,
-the Copeland-minus-plurality gap is $\bigl[n_1A(q)-n_2B(q)\bigr]/(3n)$, so judging everywhere beats voting if and only if
-$A(q)/B(q)>n_2/n_1$. The break-even depends on the problem set only through $n_2/n_1$.
-\end{corollary}
+For Beta-distributed difficulty the ratio has the closed form $r_F=(\alpha+1)/(\beta+1)$, that is
+$r_F=\bigl((1-\tau)\bar p+\tau\bigr)/\bigl((1-\tau)(1-\bar p)+\tau\bigr)$ for mean $\bar p$ and intra-class correlation
+$\tau=1/(\alpha+\beta+1)$ (Online Supplement Section~\ref{S-sec:s-new-proofs}).
 
-The proof is in Online Supplement Section~\ref{S-sec:s-new-proofs}.
+\begin{proposition}[Break-even without independence]
+\label{prop:dist-free}
+Let $N=3$ and let the correctness indicators of the three candidates have an arbitrary joint law: any dependence between
+candidates, any difficulty structure. Correct candidates share one answer, wrong answers are distinct, and the judge's binary
+comparisons are conditionally independent given the labels, with accuracy $q$ on mixed pairs. If $\pi_k$ is the probability that
+exactly $k$ candidates are correct, then
+$\Delta(q)=\tfrac13\bigl[\pi_1A(q)-\pi_2B(q)\bigr]$, so judging everywhere beats voting if and only if
+$A(q)/B(q)>\pi_2/\pi_1$ (for $\pi_1>0$). Dependence between candidates matters only through the law of the number of correct
+candidates; Theorem~\ref{thm:mixture} is the case $\pi_1=3m_1$, $\pi_2=3m_2$ of conditional independence given difficulty.
+\end{proposition}
+
+\begin{proposition}[Plug-in break-even]
+\label{prop:plugin}
+Let problems be i.i.d. with $\pi_1>0$, and let $\hat q^*$ solve $A(q)/B(q)=n_2/n_1$. Then $\hat q^*\to q^*$ almost surely and
+$\sqrt n\,(\hat q^*-q^*)\Rightarrow\mathcal N(0,\sigma^2)$ with
+$\sigma^2=\pi_2(\pi_1+\pi_2)\big/\bigl(\pi_1^{3}\,h'(q^*)^{2}\bigr)$, where $h=A/B$ and $h'=(A'B-AB')/B^2$ with $A'=4q+1$,
+$B'=4q-5$. The percentile bootstrap over problems is consistent for this limit.
+\end{proposition}
+
+The proofs are in Online Supplement Section~\ref{S-sec:s-new-proofs}.
 
 \begin{table}[htbp]
 \centering
@@ -651,7 +681,7 @@ equals it at $q=\tfrac12$. Second, the value of judging more is governed by $s$:
 at $p=0.5$ and $q=0.8$, always judging loses $13.8$ points to plurality when wrong answers
 are scattered ($s=0$) but gains $21.2$ points when they concentrate on one distractor ($s=0.9$),
 with intermediate margins in between. Third, the judge accuracy needed to beat plurality falls with
-$s$ (Table~\ref{tab:collision-be}): at $p=0.5$ it is $0.96$ for $s=0$, $0.82$ for $s=0.5$ and $0.57$
+$s$ (Online Supplement Table~\ref{S-tab:collision-be}): at $p=0.5$ it is $0.96$ for $s=0$, $0.82$ for $s=0.5$ and $0.57$
 for $s=0.9$. The policy follows from two measurable quantities, the collision share $s$ of
 wrong answers and the judge's accuracy on mixed pairs: judge only ties when wrong answers are
 scattered, extend the gate when they concentrate, and never judge beyond ties with a judge
@@ -673,22 +703,7 @@ $p$ & $s$ & Plurality & $G_0$ & $G_1$ & $G_\infty$ \\
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\caption{Smallest judge accuracy $q$ for which always judging the two largest classes
-($G_\infty$) matches plurality at $N=\CollN$ (``none'': no $q\le1$ suffices).}
-\label{tab:collision-be}
-\small
-\begin{tabular}{rrrr}
-\toprule
-$p$ & $s=0$ & $s=0.5$ & $s=0.9$ \\
-\midrule
-\CollBERows
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{A Bayes-optimal gate and sequential judging}
+\subsection{A Bayes-optimal gate}
 \label{sec:bayes}
 
 The margin gates $G_t$ above are heuristics, but the collision model has an exact posterior. Write $\pi_i$ for the
@@ -700,79 +715,28 @@ In the collision model, comparing the two classes of highest posterior with a ju
 changes the expected accuracy by $\max\{q\pi_2-(1-q)\pi_1,\,0\}$. Among policies that use the answer partition and compare these two
 classes at most once, the Bayes-optimal one compares iff $q\pi_2-(1-q)\pi_1>c$, where $c$ is the cost of a comparison in units of accuracy.
 If the two largest classes have sizes $m_1\ge m_2\ge2$ and all other classes are singletons, then
-$\pi_1/\pi_2=\rho^{\,m_1-m_2}$ with $\rho=p/\bigl((1-p)s\bigr)$, so for $c=0$ and $\rho>1$ the gate compares iff
+$\pi_1/\pi_2=\lambda^{\,m_1-m_2}$ with $\lambda=p/\bigl((1-p)s\bigr)$, so for $c=0$ and $\lambda>1$ the gate compares iff
 \begin{equation}
-m_1-m_2<\frac{\log\bigl(q/(1-q)\bigr)}{\log\rho}.
+m_1-m_2<\frac{\log\bigl(q/(1-q)\bigr)}{\log\lambda}.
 \label{eq:margin-threshold}
 \end{equation}
 \end{theorem}
 
-The result fuses two sources of evidence in log-odds. Each unit of vote margin contributes $\log\rho$ in favor of the leading
+The result fuses two sources of evidence in log-odds. Each unit of vote margin contributes $\log\lambda$ in favor of the leading
 answer, one judge comparison contributes $\pm\log\bigl(q/(1-q)\bigr)$, and the judge should overrule the vote only when its
-evidence outweighs the vote's. For $s\to0$ we have $\rho\to\infty$ and the threshold collapses to exact ties, which is
-Theorem~\ref{thm:hybrid}; collisions are exactly what lowers $\rho$ and opens the gate. The proof is in the Online Supplement; the
+evidence outweighs the vote's. For $s\to0$ we have $\lambda\to\infty$ and the threshold collapses to exact ties, which is
+Theorem~\ref{thm:hybrid}; collisions are exactly what lowers $\lambda$ and opens the gate. The proof is in the Online Supplement; the
 posterior formula and the dominance claims were also checked by exhaustive enumeration over candidate-level labelings
-($N\le7$). Table~\ref{tab:bayes-gate} shows that the Bayes gate is never below any margin gate and can be clearly above all of them
+($N\le7$). Online Supplement Table~\ref{S-tab:bayes-gate} shows that the Bayes gate is never below any margin gate and can be clearly above all of them
 (at $p=s=0.5$ and $q=0.8$ it reaches $78.1\%$ with $0.29$ comparisons per problem, against $76.6\%$ for the best margin gate).
-Table~\ref{tab:bayes-thr} gives the threshold~\eqref{eq:margin-threshold} for the collision rates measured on the stored runs
+Online Supplement Table~\ref{S-tab:bayes-thr} gives the threshold~\eqref{eq:margin-threshold} for the collision rates measured on the stored runs
 ($\hat p\approx0.83$, $\hat s\approx0.5$): a judge of accuracy $0.9$ should still act only on exact ties, and one of accuracy
 $0.95$ on margins of one vote. This explains why ties are the decisive cases and why their rarity limits the gain of any judge
 short of near perfection.
 
-\begin{table}[htbp]
-\centering
-\caption{Exact accuracy (\%) and expected judge comparisons per problem (in parentheses) at $N=5$. $G_t$: margin-gated duel;
-Bayes gate: Theorem~\ref{thm:bayes-gate} with $c=0$.}
-\label{tab:bayes-gate}
-\small
-\begin{tabular}{rrrrrrrr}
-\toprule
-$p$ & $s$ & $q$ & Plurality & $G_0$ & $G_1$ & $G_\infty$ & Bayes gate \\
-\midrule
-\BayesRows
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{Largest vote margin (exclusive bound) that a judge of accuracy $q$ should overrule, from~\eqref{eq:margin-threshold}:
-a margin $m_1-m_2$ below the entry is compared, otherwise the vote stands.}
-\label{tab:bayes-thr}
-\small
-\begin{tabular}{rrrrrrrr}
-\toprule
-$p$ & $s$ & $q=0.6$ & $0.7$ & $0.8$ & $0.9$ & $0.95$ & $0.99$ \\
-\midrule
-\BayesThrRows
-\bottomrule
-\end{tabular}
-\end{table}
-
-With repeated comparisons the problem becomes sequential. If comparisons of the same two classes are independent, the posterior
-log-odds of the leading class performs a random walk with steps $\pm\log\bigl(q/(1-q)\bigr)$ started at the vote's log-odds, and with
-a linear cost $c$ per comparison the optimal policy for two simple hypotheses stops when the log-odds leaves an interval, a
-control-limit policy of the sequential-probability-ratio type \citep{wald1948optimum,arrow1949bayes}. Here a third possibility, that
-neither class is correct, is uninformative about the comparison and breaks the classical premise, so we compute the optimal
-policy exactly by dynamic programming and verify numerically that for every number of comparisons used the continuation set is an
-interval of the win difference (Table~\ref{tab:bayes-seq}). Independence is an
-assumption: a deterministic judge repeated on the same prompt is not independent, so the sequential gains are an upper bound
-that needs fresh randomness, for example varied prompts or sampling temperatures.
-
-\begin{table}[htbp]
-\centering
-\caption{Single-comparison Bayes gate against optimal sequential judging at $N=5$, $p=s=0.5$ (accuracy \%, expected comparisons
-in parentheses; at most nine comparisons per problem; independent comparisons assumed).}
-\label{tab:bayes-seq}
-\small
-\begin{tabular}{rrrrr}
-\toprule
-$q$ & $c$ & Plurality & Single comparison & Sequential \\
-\midrule
-\BayesSeqRows
-\bottomrule
-\end{tabular}
-\end{table}
+The sequential version, with repeated independent comparisons at a cost $c$ each, is solved exactly by dynamic programming in
+Online Supplement Section~\ref{S-sec:bayes-proofs}. Its gains are an upper bound, because a deterministic judge repeated on the
+same prompt is not independent.
 
 \section{Experimental Protocol}
 \label{sec:experiments}
@@ -844,11 +808,10 @@ without multiplicity correction. A non-significant test is not equivalence.
 
 To state what a null result can exclude, Online Supplement Section~\ref{S-sec:robustness} adds to each paired difference a 95\%
 problem-cluster bootstrap interval, the mid-$p$ McNemar test that \citet{fagerland2013mcnemar} recommend over the exact conditional
-test, and the smallest difference detectable with 80\% power. The primary family is the four comparisons of Rule~H and Copeland
-with plurality in each generation condition, adjusted by Holm's method; all other tests stay exploratory. Equivalence is claimed
-only when the 90\% bootstrap interval lies within $\pm\RobMargin$ points, a margin fixed before the intervals were computed.
-Heterogeneity across tracks and comparisons of several selectors on the same problems are also tested there, following standard
-guidance for paired evaluations \citep{miller2024errorbars}.
+test, and the smallest difference detectable with 80\% power \citep{miller2024errorbars}. The primary family is the four comparisons
+of Rule~H and Copeland with plurality in each generation condition, adjusted by Holm's method; all other tests stay exploratory.
+Equivalence is claimed only when the 90\% bootstrap interval lies within $\pm\RobMargin$ points, a margin fixed before the
+intervals were computed.
 
 The \emph{floor} is mean candidate accuracy (uniform random selection),
 not a performance lower bound; the \emph{oracle} is the proportion with
@@ -903,12 +866,11 @@ problems the counts are \HeteroPooledB{} versus \HeteroPooledC{}
 MATH and AIME 2026. Heterogeneous GPQA instead favors OR-Select numerically
 (10 versus \SCwinsGPQAx{} discordances, $p=0.454$), so the pooled result
 is not uniform across tasks.
-The bootstrap interval for the paired accuracy difference is $[\RobHomORLo,\RobHomORHi]$ points in homogeneous pools and
-$[\RobHetORLo,\RobHetORHi]$ in heterogeneous pools. The homogeneous interval is not inside $\pm\RobMargin$ points and the
-test detects a true difference of about \RobHomORMde{} points with 80\% power, so the homogeneous null is inconclusive
-rather than a demonstration of equivalence; the heterogeneous loss survives the exact, mid-$p$ and bootstrap versions of the
-test. The heterogeneous effect is not common to the tracks (conditional heterogeneity test, $Q=\RobHetHetQ$ on
-\RobHetHetTracks{} tracks, \RobHetHetP{}), which is why per-track results are reported alongside the pooled test.
+The bootstrap interval for the paired accuracy difference is $[\RobHomORLo,\RobHomORHi]$ points in homogeneous and
+$[\RobHetORLo,\RobHetORHi]$ in heterogeneous pools. The homogeneous interval is not inside $\pm\RobMargin$ points and the test
+detects a true difference of about \RobHomORMde{} points with 80\% power, so that null is inconclusive, not an equivalence. The
+heterogeneous loss survives the exact, mid-$p$ and bootstrap tests, but its size differs across tracks ($Q=\RobHetHetQ$,
+\RobHetHetP{}), so per-track results accompany the pooled test.
 
 
 \begin{table}[htbp]
@@ -985,7 +947,7 @@ $p\StLunaHetUP$); with Haiku, $\StHaikuHomUAcc\%$ against $\StHaikuHomUSC\%$ in 
 significant. The judges' accuracy on mixed pairs, measured on stored soft scores, is $\StHaikuHomQ$ for Haiku and
 $\StLunaHomQ$ for Luna in homogeneous pools, higher than the free judge's but still far below the $0.84$ to $0.99$ that
 Section~\ref{sec:collision} requires for judging beyond ties to pay at the measured collision rates, so the null result
-is again what the model predicts for the gate. Against the break-even of Corollary~\ref{cor:breakeven} ($\RobQstarEmp$, interval
+is again what the model predicts for the gate. Against the break-even of Proposition~\ref{prop:dist-free} ($\RobQstarEmp$, interval
 $[\RobQstarLo,\RobQstarHi]$) these soft-score accuracies are not binary accuracies and lie inside or below the interval, so the model
 does not predict a clear gain from judging everywhere either. These are small models, coverage is partial, and a frontier-scale
 judge is not tested.
@@ -1016,11 +978,9 @@ percentage points, of which both selectors recover 16\%.
 OR-Select falls below the random-pick floor on heterogeneous MATH and
 AIME 2026, whereas its numerical recovery advantage on heterogeneous GPQA
 is not statistically significant (Table~\ref{tab:paired}).
-Pooled over problems, recovery is \RobHomRecSC\% (95\% bootstrap interval $[\RobHomRecSCLo,\RobHomRecSCHi]$) for plurality
-against \RobHomRecOR\% ($[\RobHomRecORLo,\RobHomRecORHi]$) for OR-Select in homogeneous pools, and \RobHetRecSC\%
-($[\RobHetRecSCLo,\RobHetRecSCHi]$) against \RobHetRecOR\% ($[\RobHetRecORLo,\RobHetRecORHi]$) in heterogeneous pools;
-the paired difference in recovery (OR-Select minus plurality) is $\RobHomRecDiff$ points ($[\RobHomRecDiffLo,\RobHomRecDiffHi]$) in
-homogeneous and $\RobHetRecDiff$ ($[\RobHetRecDiffLo,\RobHetRecDiffHi]$) in heterogeneous pools.
+Pooled over problems, the paired difference in recovery (OR-Select minus plurality, 95\% bootstrap interval) is
+$\RobHomRecDiff$ points ($[\RobHomRecDiffLo,\RobHomRecDiffHi]$) in homogeneous and $\RobHetRecDiff$
+($[\RobHetRecDiffLo,\RobHetRecDiffHi]$) in heterogeneous pools.
 
 \begin{table}[htbp]
 \centering
@@ -1072,15 +1032,14 @@ $\MixPooledGapObs$ (Table~\ref{tab:mixture-emp}). The sample is small and $q$ is
 same rows, so this is a plug-in consistency check, not out-of-sample validation;
 MMLU-Pro's binary $q$ lies below one half on 28 mixed pairs.
 
-Corollary~\ref{cor:breakeven} gives a break-even from the observed difficulty alone. Of the \RobCntN{} homogeneous problems,
-\RobCntOne{} have exactly one correct candidate and \RobCntTwo{} exactly two, so $n_2/n_1=\RobRatio$ and the plug-in
-break-even is $\RobQstarEmp$ (95\% problem-cluster bootstrap interval $[\RobQstarLo,\RobQstarHi]$), against $\RobQstarSingle$
-from the pooled accuracy of \RobPbar\% alone. The Beta route with the within-track intra-class correlation
-$\hat\rho=\RobHomRho$ (about \RobHomNeff{} effective votes of three) gives $\RobQstarBeta$. The 80.35\% figure is the single-$p$
-value: on the stored pools a judge needs binary accuracy near $0.7$, not $0.8$. The free judge's mixed-pair accuracy
-($\MixPooledQ\%$) and its RewardBench score (\RBOverallAcc\%, stratified bootstrap interval $[\RobRBLo,\RobRBHi]$, one-sided
-bootstrap $p\RobRBP$ against $\RobQstarEmp$) remain below it, although RewardBench measures agreement with human preference,
-not the model's binary parameter.
+Proposition~\ref{prop:dist-free} gives a break-even from the observed difficulty alone, whatever the dependence between candidates.
+Of the \RobCntN{} homogeneous problems, \RobCntOne{} have exactly one correct candidate and \RobCntTwo{} exactly two, so
+$n_2/n_1=\RobRatio$ and the plug-in break-even is $\RobQstarEmp$ (95\% cluster-bootstrap interval $[\RobQstarLo,\RobQstarHi]$;
+delta-method interval of Proposition~\ref{prop:plugin} $[\RobQstarDeltaLo,\RobQstarDeltaHi]$), against $\RobQstarSingle$ from
+pooled accuracy alone; the Beta route with $\hat\tau=\RobHomRho$ (about \RobHomNeff{} effective votes of three) gives
+$\RobQstarBeta$. A judge therefore needs binary accuracy near $0.7$, not the single-$p$ $0.8$. The free judge's mixed-pair accuracy
+($\MixPooledQ\%$) and RewardBench score (\RBOverallAcc\%, interval $[\RobRBLo,\RobRBHi]$) remain below it, although RewardBench
+measures agreement with human preference, not the model's binary parameter.
 
 \begin{table}[htbp]
 \centering
@@ -1183,7 +1142,7 @@ loss of judging everywhere (Section~\ref{sec:hybrid-results}).
 Estimate the judge's binary accuracy on mixed pairs from a labeled sample, then compare it
 with the break-even computed from the observed distribution of correct candidates per problem
 (Theorem~\ref{thm:mixture}); pooled accuracy misstates it (for three candidates it depends only on the ratio of problems with two
-correct candidates to problems with one, Corollary~\ref{cor:breakeven}), and a judge near chance never qualifies.
+correct candidates to problems with one, Proposition~\ref{prop:dist-free}), and a judge near chance never qualifies.
 \item \textbf{Measure collisions before widening the gate.} Estimate the share $s$ of wrong
 answers that repeat another wrong answer and the judge's accuracy on mixed pairs. Scattered wrong
 answers argue for judging ties only; concentrated wrong answers lower the break-even enough to
@@ -1222,7 +1181,7 @@ selector recovers a fraction of these few problems, which a paired test on this 
 candidates are correct, wrong answers often agree, and exact ties are rare. The theory locates the regime where a judge should
 matter: hard problems on which a single sample is correct only about $30\%$ to $50\%$ of the time and wrong answers
 collide, where the posterior-odds gate of Section~\ref{sec:bayes} predicts gains of several points for a judge of accuracy near
-$0.8$ and above (Table~\ref{tab:bayes-gate}). Because the study uses small and free-tier generators and judges, its findings
+$0.8$ and above (Online Supplement Table~\ref{S-tab:bayes-gate}). Because the study uses small and free-tier generators and judges, its findings
 describe that regime only.
 
 A direct test is the natural next study and is left open: harder problems, small generators so that plurality fails often, a

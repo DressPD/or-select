@@ -17,6 +17,16 @@ Statistical robustness pass (no change to the method or to any stored run).
 - `submission/information_fusion` rebuilt with `scripts/package_infofusion.py` (34 pages, 50 references, abstract about 244 words).
 - Code-review fixes: RewardBench test now uses the statistic its interval describes; paired recovery-difference interval; counted
   (not silent) scoring failures and loud warnings if the MMLU-Pro sample file is missing; macros replace hard-coded prose.
+- Theory (assumption relaxation): Proposition 4.1 shows that for N = 3 the break-even depends on the candidates only through
+  the law of the number of correct candidates, so independence between candidates is not needed (any dependence, any difficulty
+  structure); Proposition 4.2 gives the plug-in break-even a consistency and asymptotic-normality statement with a delta-method
+  variance. Checked by brute-force enumeration on random strongly dependent joint laws and by Monte Carlo
+  (`tests/test_break_even_theory.py`); on the stored pools the delta-method interval [0.648, 0.737] agrees with the cluster
+  bootstrap [0.649, 0.742].
+- Clarity: notation table (Table 1) and a roadmap figure (`Figure_5_Roadmap`); the three clashing uses of rho are separated
+  (rho: collision probability, lambda: vote odds per unit margin, tau: intra-class correlation).
+- Page budget: the sequential-judging block and three tables (Bayes gate, margin thresholds, smallest q) moved to the supplement;
+  contributions paragraph tightened. Manuscript 34 pages, 48 references.
 
 ## v1.3.0 — 28 November 2026
 
