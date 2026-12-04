@@ -19,12 +19,14 @@ Checks
 from __future__ import annotations
 
 import argparse
+import ast
 import functools
 import json
 import math
 import random
+import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +36,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import judge_threshold_theory as th  # noqa: E402
 from hybrid_rule import TRACKS as HYB_TRACKS, select  # noqa: E402
+import judge_profiles as jp  # noqa: E402
 from or_select.reward_bench import CATEGORIES, category_for_subset, score_summary  # noqa: E402
 
 TRACKS = list(HYB_TRACKS) + [
@@ -136,7 +139,7 @@ def load(outdir: Path, data_dir: Path | None = None) -> list[dict]:
     recs = []
     mm_blocks, mm_check = mmlu_blocks(data_dir or ROOT / "data")
     print("MMLU-Pro block check:", mm_check)
-    unmatched = swallowed = out_of_order = 0
+    unmatched = swallowed = out_of_order = missing_pairs = 0
     if not mm_check.get("checked"):
         print("WARNING: data/mmlu_pro_sample.jsonl not found; MMLU-Pro rows become singleton clusters and the intervals are too narrow", file=sys.stderr)
     for label, fname, kind, het in TRACKS:
@@ -147,8 +150,22 @@ def load(outdir: Path, data_dir: Path | None = None) -> list[dict]:
         for idx, row in enumerate(json.loads(path.read_text())["results"]):
             if "error" in row or row.get("judge_version") != "short-answer" or not row.get("candidates"):
                 continue
-            ok = [bool(th.CORRECT[kind](th.EXTRACT[kind](c["text"]), row["ground_truth"])) for c in row["candidates"]]
+            ans = [th.EXTRACT[kind](c["text"]) for c in row["candidates"]]
+            ok = [bool(th.CORRECT[kind](a_, row["ground_truth"])) for a_ in ans]
+            credit = mixed = 0
+            if row.get("judgments") and row["judgments"].get("pairwise"):
+                pw = row["judgments"]["pairwise"]
+                for a_i, a_ok in enumerate(ok):
+                    for b_i, b_ok in enumerate(ok):
+                        if a_ok and not b_ok:
+                            w = pw.get(f"c{a_i}|c{b_i}")
+                            if w is None:
+                                missing_pairs += 1
+                            else:  # binary credit for preferring the correct candidate of a mixed pair
+                                credit += 1.0 if w > 0.5 else 0.5 if w == 0.5 else 0.0
+                                mixed += 1
             rec = {
+                "prof": jp.profile(ans, ok), "mx_credit": credit, "mx_pairs": mixed,
                 "track": f"{'het' if het else 'hom'}|{label}", "het": het, "label": label, "idx": idx,
                 # MMLU-Pro items come in blocks of five consecutive questions (verified against the sample file by query text).
                 "cluster": f"{label}|{mm_blocks[row['query']]}" if label == "MMLU-Pro" and row["query"] in mm_blocks else f"{label}|{idx}",
@@ -171,7 +188,10 @@ def load(outdir: Path, data_dir: Path | None = None) -> list[dict]:
         print(f"MMLU-Pro rows without a sample-file match (treated as singleton clusters): {unmatched}; rows out of sample order: {out_of_order}")
     if swallowed:
         print(f"WARNING: {swallowed} judged rows could not be scored by Rule H/Copeland and are excluded from those comparisons", file=sys.stderr)
-    LOAD_INFO.update({"mmlu_check": mm_check, "mmlu_unmatched": unmatched, "mmlu_out_of_order": out_of_order, "unscorable_judged_rows": swallowed})
+    if missing_pairs:
+        print(f"WARNING: {missing_pairs} mixed-pair judgments are missing from the stored matrices and are excluded from the mixed-pair accuracy", file=sys.stderr)
+    LOAD_INFO.update({"mmlu_check": mm_check, "mmlu_unmatched": unmatched, "mmlu_out_of_order": out_of_order,
+                      "unscorable_judged_rows": swallowed, "missing_mixed_pair_keys": missing_pairs})
     return recs
 
 
@@ -287,6 +307,91 @@ def recovery(rows: list[dict], boot: int, rng: random.Random) -> dict:
             "valid_resamples": len(res)}
 
 
+def paid_judge_prediction(rows: list[dict], outdir: Path, manuscript_dir: Path) -> dict:
+    """Predicted Copeland-minus-plurality gain of each paid judge, from the answer profiles of exactly the homogeneous problems it
+    judged (its stored pair keys identify them), at its soft-score mixed-pair accuracy, against the observed gain."""
+    strong_file = manuscript_dir / "Strong_data.tex"
+    strong = strong_file.read_text() if strong_file.exists() else ""
+
+    def macro(name: str):
+        m = re.search(r"\\def\\%s\{([-0-9.]+)\}" % name, strong)
+        return float(m.group(1)) if m else None
+
+    out = {}
+    for who, fname, key in (("Luna", "strong_judge_openai_gpt_5_6_luna.json", "StLunaHom"), ("Haiku", "strong_judge_anthropic_claude_haiku_5_5.json", "StHaikuHom")):
+        path = outdir / fname
+        q_soft, cop, sc = macro(key + "Q"), macro(key + "Cop"), macro(key + "SC")
+        if not path.exists() or None in (q_soft, cop, sc):
+            continue
+        seen: dict = defaultdict(set)
+        for k_ in json.loads(path.read_text()).get("pair", {}):
+            parts = k_.split("|")
+            if parts[0] == "hom":
+                seen[(parts[1], int(parts[2]))].add((parts[3], parts[4]))
+        covered = {pid for pid, pairs in seen.items() if len(pairs) >= 3}  # all three pairs of an N = 3 pool judged
+        counts = Counter(r["prof"] for r in rows if r["N"] == 3 and (r["label"], r["idx"]) in covered)
+        if counts:
+            out[who] = {"problems": sum(counts.values()), "q_soft": q_soft, "predicted_gain_pp": 100 * jp.mean_gap(counts, q_soft),
+                        "observed_gain_pp": cop - sc}
+    return out
+
+
+PROFILE_NAMES = {
+    (3, ()): "three correct", (2, (1,)): "two correct", (1, (1, 1)): "one correct, wrong answers differ",
+    (1, (2,)): "one correct, wrong answers agree", (0, (1, 1, 1)): "none correct, all differ",
+    (0, (2, 1)): "none correct, two agree", (0, (3,)): "none correct, all agree",
+}
+
+
+def profile_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict:
+    """Break-even from the observed answer profiles of the N=3 pools (any wrong-answer pattern, any dependence between
+    candidates), under independent comparisons and under the worst case over every dependence between judge errors."""
+    rows = [r for r in rows if r["N"] == 3]
+    if not rows:
+        return {}
+    counts = Counter(r["prof"] for r in rows)
+    q_ind = jp.break_even(counts)
+    q_rob = jp.break_even(counts, jp.robust_gap_min)
+    se = jp.z_se(counts, q_ind)
+    groups: dict[str, Counter] = defaultdict(Counter)
+    for r in rows:
+        groups[r["cluster"]][r["prof"]] += 1
+    gl = list(groups.values())
+    qi, qr = [], []
+    for _ in range(boot):
+        tot: Counter = Counter()
+        for g in rng.choices(gl, k=len(gl)):
+            tot.update(g)
+        qi.append(jp.break_even(tot))
+        qr.append(jp.break_even(tot, jp.robust_gap_min))
+    # binary accuracy of the stored judge on mixed pairs (credit 1 when it prefers the correct candidate, 1/2 on a tie)
+    jrows = [r for r in rows if r["mx_pairs"] > 0]
+    mg: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    for r in jrows:
+        mg[r["cluster"]][0] += r["mx_credit"]
+        mg[r["cluster"]][1] += r["mx_pairs"]
+    ml = list(mg.values())
+    qhat = sum(g[0] for g in ml) / sum(g[1] for g in ml) if ml else None
+    qb = []
+    for _ in range(boot):
+        draw = rng.choices(ml, k=len(ml))
+        pairs = sum(g[1] for g in draw)
+        if pairs:
+            qb.append(sum(g[0] for g in draw) / pairs)
+    out = {
+        "n": len(rows), "counts": {str(k): v for k, v in sorted(counts.items())},
+        "k1_total": sum(v for (k, _), v in counts.items() if k == 1), "k1_collided": counts.get((1, (2,)), 0),
+        "q_independent": q_ind, "q_independent_boot_ci95": list(pct_ci(qi, 0.025, 0.975)),
+        "q_independent_se_z": se,
+        "q_independent_z_ci95": ([max(0.5, q_ind - 1.96 * se), min(1.0, q_ind + 1.96 * se)] if se == se else None),
+        "q_worst_case": q_rob, "q_worst_case_boot_ci95": list(pct_ci(qr, 0.025, 0.975)),
+    }
+    if qhat is not None:
+        out.update({"mixed_pair_accuracy": qhat, "mixed_pair_accuracy_ci95": list(pct_ci(qb, 0.025, 0.975)),
+                    "mixed_pairs": int(sum(g[1] for g in ml)), "mixed_pair_problems": len(jrows)})
+    return out
+
+
 # ----------------------------------------------------------------------------- model validation
 def overdispersion(rows: list[dict], boot: int, sims: int, rng: random.Random) -> dict:
     if not rows:
@@ -355,6 +460,19 @@ def q_from_ratio(r: float) -> float:
     return (lo + hi) / 2
 
 
+def h_prime(q: float) -> float:
+    """Derivative of h = A/B with A=(2q-1)(q+1), B=(3-2q)(1-q): h' = (A'B - AB')/B^2, A' = 4q+1, B' = 4q-5."""
+    a, b = (2 * q - 1) * (q + 1), (3 - 2 * q) * (1 - q)
+    return ((4 * q + 1) * b - a * (4 * q - 5)) / b**2
+
+
+def qstar_delta_se(n1: int, n2: int, n: int) -> float:
+    """Delta-method standard error of the plug-in break-even (Proposition: plug-in break-even):
+    Var(r_hat) = pi2 (pi1 + pi2) / (n pi1^3), q_hat* = h^{-1}(r_hat), so se = sqrt(Var(r_hat)) / h'(q_hat*)."""
+    p1, p2 = n1 / n, n2 / n
+    return math.sqrt(p2 * (p1 + p2) / (n * p1**3)) / h_prime(q_from_ratio(n2 / n1))
+
+
 def empirical_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict:
     """Distribution-free break-even for N=3 pools. With n_k problems having exactly k correct candidates,
     Delta(q) = [n1*A(q) - n2*B(q)] / (3n), so judging everywhere beats plurality iff A/B > n2/n1 (Theorem 2 with F = the
@@ -386,7 +504,7 @@ def empirical_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict
             "q_star_single_p": q_star(pbar)}
 
 
-def rewardbench(outdir: Path, boot: int, rng: random.Random, p_cand: float, q_emp: float | None = None) -> dict:
+def rewardbench(outdir: Path, boot: int, rng: random.Random) -> dict:
     path = outdir / "reward_bench_benchmark.json"
     if not path.exists():
         return {}
@@ -400,14 +518,8 @@ def rewardbench(outdir: Path, boot: int, rng: random.Random, p_cand: float, q_em
         s = [x for g in by_sub.values() for x in rng.choices(g, k=len(g))]
         vals.append(score_summary(s)["overall_accuracy"])
     k, n = sum(r["correct"] for r in rows), len(rows)
-    qs = q_star(p_cand)
-    p_below = sum(binom_pmf(i, n, qs) for i in range(k + 1))  # one-sided exact: P(X <= k | q = q*)
     return {"n": n, "overall_mean_of_category_means": 100 * pt, "strat_boot_ci95": [100 * x for x in pct_ci(vals, 0.025, 0.975)],
-            "micro": 100 * k / n, "p_cand": p_cand, "q_star": qs, "p_one_sided_below_qstar": p_below,
-            "q_star_empirical": q_emp,
-            "p_one_sided_micro_exact_below_empirical": (sum(binom_pmf(i, n, q_emp) for i in range(k + 1)) if q_emp else None),
-            # one-sided stratified-bootstrap p for H0: the mean of category means is at least q_emp (same statistic as the interval)
-            "p_boot_below_empirical": ((sum(v >= q_emp for v in vals) + 1) / (len(vals) + 1) if q_emp else None),
+            "micro": 100 * k / n,
             "note": "RewardBench measures human-preference agreement, not the binary correct-vs-wrong q of the theorem."}
 
 
@@ -464,12 +576,28 @@ def write_macros(res: dict, dest: Path, margin: float) -> None:
               f"\\def\\RobQstarSingle{{{b['q_star_single_p']:.3f}}}", f"\\def\\RobQstarBeta{{{b.get('q_star_beta_icc', float('nan')):.3f}}}",
               f"\\def\\RobRatio{{{b['ratio_n2_n1']:.2f}}}", f"\\def\\RobCntOne{{{b['counts_k0_k3'][1]}}}", f"\\def\\RobCntTwo{{{b['counts_k0_k3'][2]}}}",
               f"\\def\\RobCntN{{{b['n']}}}", f"\\def\\RobPbar{{{100 * b['pbar']:.1f}}}"]
+    pb = res.get("profile_breakeven") or {}
+    if pb:
+        ci, zi, wi = pb["q_independent_boot_ci95"], pb["q_independent_z_ci95"] or [float("nan")] * 2, pb["q_worst_case_boot_ci95"]
+        L += [f"\\def\\RobQProf{{{pb['q_independent']:.3f}}}", f"\\def\\RobQProfLo{{{ci[0]:.3f}}}", f"\\def\\RobQProfHi{{{ci[1]:.3f}}}",
+              f"\\def\\RobQProfZLo{{{zi[0]:.3f}}}", f"\\def\\RobQProfZHi{{{zi[1]:.3f}}}",
+              f"\\def\\RobQWorst{{{pb['q_worst_case']:.3f}}}", f"\\def\\RobQWorstLo{{{wi[0]:.3f}}}", f"\\def\\RobQWorstHi{{{wi[1]:.3f}}}",
+              f"\\def\\RobKOneTotal{{{pb['k1_total']}}}", f"\\def\\RobKOneCollided{{{pb['k1_collided']}}}"]
+        if "mixed_pair_accuracy" in pb:
+            mq, mc = pb["mixed_pair_accuracy"], pb["mixed_pair_accuracy_ci95"]
+            L += [f"\\def\\RobMixQ{{{100 * mq:.1f}}}", f"\\def\\RobMixQLo{{{100 * mc[0]:.1f}}}", f"\\def\\RobMixQHi{{{100 * mc[1]:.1f}}}",
+                  f"\\def\\RobMixPairs{{{pb['mixed_pairs']}}}", f"\\def\\RobMixProblems{{{pb['mixed_pair_problems']}}}"]
+        for who, d in (res.get("paid_judges") or {}).items():
+            L += [f"\\def\\RobPred{who}{{{d['predicted_gain_pp']:+.1f}}}", f"\\def\\RobObs{who}{{{d['observed_gain_pp']:+.1f}}}",
+                  f"\\def\\RobSoft{who}{{{d['q_soft']:.2f}}}", f"\\def\\RobPredN{who}{{{d['problems']}}}"]
+        rows_p = []
+        for key, name in PROFILE_NAMES.items():
+            c = pb["counts"].get(str(key), 0)
+            rows_p.append(f"{name} & {c} & {100 * c / pb['n']:.1f} \\\\")
+        L.append("\\def\\RobProfileRows{" + "\n".join(rows_p) + "}")
     rb = res.get("rewardbench") or {}
     if rb:
         L += [f"\\def\\RobRBLo{{{rb['strat_boot_ci95'][0]:.1f}}}", f"\\def\\RobRBHi{{{rb['strat_boot_ci95'][1]:.1f}}}"]
-        pb = rb.get("p_boot_below_empirical")
-        if pb is not None:
-            L.append("\\def\\RobRBP{%s}" % (f"\\le{1 / 10001:.4f}" if pb <= 1 / 10001 + 1e-12 else f"={pb:.3f}"))
     li = res.get("load_info") or {}
     chk = li.get("mmlu_check") or {}
     if chk.get("checked"):
@@ -583,9 +711,15 @@ def main() -> None:
     res["breakeven"] = eb
     print({k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in eb.items()})
 
-    p_cand = sum(r["k"] / r["N"] for r in hom) / len(hom)
-    print(f"\n== 6. RewardBench (pooled homogeneous candidate accuracy p={p_cand:.3f}, q*={q_star(p_cand):.4f})")
-    rb = rewardbench(a.outputs, 10000, rng, p_cand, (res.get('breakeven') or {}).get('q_star_empirical'))
+    print("\n== 8b. profile break-even (any wrong-answer pattern) and worst case over judge-error dependence")
+    pb = profile_breakeven(hom, a.boot // 5, rng)
+    res["profile_breakeven"] = pb
+    res["paid_judges"] = paid_judge_prediction(hom, a.outputs, ROOT / "manuscript")
+    print("paid judges (prediction on the problems each judged):", res["paid_judges"])
+    print({k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in pb.items()})
+
+    print("\n== 6. RewardBench (stratified bootstrap interval of the mean of category means)")
+    rb = rewardbench(a.outputs, 10000, rng)
     res["rewardbench"] = rb
     print({k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in rb.items()})
 

@@ -17,6 +17,29 @@ Statistical robustness pass (no change to the method or to any stored run).
 - `submission/information_fusion` rebuilt with `scripts/package_infofusion.py` (34 pages, 50 references, abstract about 244 words).
 - Code-review fixes: RewardBench test now uses the statistic its interval describes; paired recovery-difference interval; counted
   (not silent) scoring failures and loud warnings if the MMLU-Pro sample file is missing; macros replace hard-coded prose.
+- Theory (assumption relaxation): Proposition 4.1 shows that for N = 3 the break-even depends on the candidates only through
+  the law of the number of correct candidates, so independence between candidates is not needed (any dependence, any difficulty
+  structure); the same holds for any N (checked by brute force for N = 4 and 5 and against `judge_threshold_general`), Rule H's
+  dominance over plurality and Copeland holds under any dependence, and its exact optimality needs exchangeable candidates
+  (counterexample in the tests); Proposition 4.3 gives the plug-in break-even a consistency and asymptotic-normality statement with a delta-method
+  variance. Checked by brute-force enumeration on random strongly dependent joint laws and by Monte Carlo
+  (`tests/test_break_even_theory.py`); on the stored pools the delta-method interval [0.648, 0.737] agrees with the cluster
+  bootstrap [0.649, 0.742].
+- Clarity: notation table (Table 1) and a roadmap figure (`Figure_5_Roadmap`); the three clashing uses of rho are separated
+  (rho: collision probability, lambda: vote odds per unit margin, tau: intra-class correlation).
+- Theory (answer profiles and judge dependence): Proposition 4.2 gives the break-even for any pattern of repeated wrong answers from the observed
+  answer profiles; Proposition 4.3 is the general Z-estimator statement (consistency, asymptotic normality, bootstrap consistency); Proposition 4.4
+  bounds the break-even under arbitrary dependence between judge errors (Copeland accuracy lies in [2q-1, q] for one correct candidate and [q, 1] for two,
+  both attained; checked by exact vertex enumeration of the coupling polytope). On the stored homogeneous pools: 0.693 if wrong answers never repeat,
+  **0.600** (95% interval 0.532 to 0.672) with the observed profiles (20 of the 32 one-correct problems have identical wrong answers), and **0.736**
+  (0.687 to 0.790) as the worst case over judge-error dependence. The free judge's binary mixed-pair accuracy is 59.5% (50.0 to 69.7), at the independent
+  break-even, which explains the null result. Paid judges: predicted gains +0.5 and +1.5 points against -0.6 and +0.6 observed. `scripts/judge_profiles.py`,
+  `tests/test_judge_profiles.py`.
+- Removed from the main text: the Beta-difficulty corollary and table (supplement), the finite-pool threshold table, the Bayes-gate and margin-threshold
+  tables, the sequential block, the constraint block of the objective, the vote-accuracy display, and the RewardBench test against the break-even
+  (the judge now sits at it); the intra-class correlation no longer appears in the main text.
+- Page budget: the sequential-judging block and three tables (Bayes gate, margin thresholds, smallest q) moved to the supplement;
+  contributions paragraph tightened. Manuscript 34 pages, 48 references.
 
 ## v1.3.0 — 28 November 2026
 

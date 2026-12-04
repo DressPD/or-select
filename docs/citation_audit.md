@@ -95,3 +95,12 @@ Only Miller is cited in the main text (the journal allows 50 references); the ot
 added to Kemeny (1959, JSTOR) and Coppersmith et al. (2010, DBLP record; no DOI confirmed). Every cited key is defined and
 every entry in the bibliography is cited. Fagerland et al. (2013), already cited for the exact McNemar test, recommends the
 mid-$p$ version, which the paper now also reports.
+
+After the theory pass the sequential-judging block moved to the supplement, so the Wald (1948) and Arrow et al. (1949) references are
+cited there only; the main-text bibliography has 48 references.
+
+Theory-upgrade additions (supplement only, so the main-text count stays at 48): Nelsen (2006, *An Introduction to Copulas*, Springer,
+DOI 10.1007/0-387-28678-0) for the Fréchet–Hoeffding bounds, and van der Vaart (1998, *Asymptotic Statistics*, Cambridge University Press,
+DOI 10.1017/CBO9780511802256) for the delta method and the bootstrap. Both DOIs were checked against the publishers' records. The classical
+Fréchet (1951) and Hoeffding (1940) papers are deliberately not cited: sources disagree on volume and start page, and the textbook states the
+bounds with their attribution.
