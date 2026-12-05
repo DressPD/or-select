@@ -1,5 +1,5 @@
-- Vote first, judge only on ties is optimal in the model, with no threshold
+- Answer selection posed as a decision with a costly, imperfect pairwise judge
+- Vote-first and log-odds gating follow from classical value of information
+- Judge verdicts that replace the vote break even near 0.60 on stored pools
 - Tie-only judging used 4% to 7% of the judge comparisons on stored runs
-- Judging everywhere breaks even near 0.60 accuracy, at most 0.74 if errors correlate
-- Log-odds rule: a judge may overrule the vote only above a closed-form accuracy
 - Free and two paid small judges give no gain over voting on benchmark pools

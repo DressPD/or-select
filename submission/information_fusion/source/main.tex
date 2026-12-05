@@ -63,7 +63,7 @@
             country={Germany}}
 
 \begin{abstract}
-Intelligent systems built on language models often sample several answers and must return one. Designers can take the most frequent answer (self-consistency voting) at no extra cost, or pay for a pairwise judge that is itself unreliable. We analyze the choice in a finite-pool model and audit it on stored runs. Voting first and consulting the judge only on tied answers is Bayes-optimal in the model and never worse than either voting or judging everywhere, so it needs no judge-accuracy threshold. Judging everywhere pays only above an explicit break-even accuracy (80.35\% at 80\% candidate accuracy for three candidates); when problems differ in difficulty, that break-even depends on the distribution of answer patterns, not on pooled accuracy (\RobQProf{} on the stored pools, at most \RobQWorst{} if judge errors are dependent). We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over self-consistency (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}), and judging everywhere performs worse in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss (\HybHetBCop{} versus \HybHetCCop{} discordant problems) with only \HybHetCallShare\% of the judge comparisons, but adds no detectable accuracy over voting because exact ties are rare. Universal self-consistency and two paid small judges do not beat voting. When wrong answers collide, a posterior-odds gate gives the judge accuracy needed to overrule a vote; the measured judges stay below it. We close with design guidelines. The findings concern the tested judge, not stronger judges.
+Systems built on language models often sample several answers and must return one: they can take the most frequent answer at no cost or pay for a pairwise judge that is itself unreliable. We formulate this as a Bayesian decision with a costly imperfect evaluator. In the stated models, classical value of information then implies that vote-first selection is the Bayes rule when comparisons are free, that a posterior-odds gate decides when one costly comparison is worth buying, and that verdicts used to update the vote cannot lower accuracy, whereas verdicts that replace it can. For the common tournament rule that does so, we derive the judge accuracy needed to match voting (80.35\% at 80\% candidate accuracy for three candidates), extend it to dependent candidates and repeated wrong answers, and bound the effect of dependent judge errors: it is \RobQProf{} on stored answer pools and at most \RobQWorst{}. We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over voting (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}) and a loss in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss with \HybHetCallShare\% of the judge comparisons but adds no detectable accuracy. The findings concern the tested judge, not stronger judges.
 \end{abstract}
 
 \begin{keyword}
@@ -81,7 +81,7 @@ Two selectors are widely used. Self-consistency \citep{wang2023selfconsistency}
 returns the most frequent extracted final answer at no extra cost; when all
 answers differ, its result depends on the tie rule. A language-model judge can
 distinguish such answers, but it is a paid component that is itself unstable
-and inaccurate \citep{atil2024nondeterminism,landesberg2026bestofn}.
+and inaccurate \citep{landesberg2026bestofn}.
 System designers therefore face a concrete management question: when is a
 judge worth its price, and where in the pipeline should it be called? Practical
 guidance is scarce, because published comparisons rarely hold the candidate
@@ -108,19 +108,17 @@ reference. The probabilistic analysis then asks a separate question: under
 a specified model of correct and incorrect answers, how accurate must
 binary comparisons be for their Copeland winner to outperform voting?
 
-The paper makes five contributions (Figure~\ref{fig:roadmap}). First, voting first and judging only on ties is Bayes-optimal in a
-finite-pool model and weakly dominates both plurality and judging everywhere, using a fraction of the judge comparisons on stored runs
-(Sections~\ref{sec:hybrid} and \ref{sec:hybrid-results}); with colliding wrong answers the Bayes-optimal comparison rule is a
-posterior-odds gate with a closed-form vote-margin threshold, and the exact accuracy and judge cost of margin-gated judging locate
-the stored runs in that map (Sections~\ref{sec:collision} and \ref{sec:bayes}). Second, it derives the exact condition under which
-Copeland aggregation of binary comparisons beats plurality: a closed form for $N=3$, enumeration for $N\le7$, and extensions to
-pair-dependent judges and colliding wrong answers (Section~\ref{sec:theory} and Online Supplement). Third, with varying difficulty the
-threshold is governed by the distribution of answer profiles, not by pooled accuracy; for three candidates it holds without independence
-between candidates and for any wrong-answer pattern, has a worst-case bound for dependent judge errors and an asymptotically normal
-plug-in estimate (Sections~\ref{sec:mixture} and \ref{sec:mixture-results}). Fourth, it audits one free-tier judge on six ground-truth benchmarks with paired tests, recovery relative
-to headroom and weight ablations (Sections~\ref{sec:experiments}--\ref{sec:results}). Fifth, it supplies a composite selector,
-OR-Select, with an exact Kemeny--Young reference and stored judge outputs for offline comparison (Section~\ref{sec:formal-model}),
-and distills design guidelines (Section~\ref{sec:guidelines}).
+The underlying decision is classical: buy imperfect information about which of several mutually exclusive
+alternatives is correct, then commit to one. Section~\ref{sec:problem} states it in that form and
+Table~\ref{tab:novelty} separates what follows from decision analysis from what is specific to this setting.
+The paper contributes (Figure~\ref{fig:roadmap}): first, a formulation of answer selection as a decision with a
+costly pairwise evaluator, in which the common selectors are policies and vote-first selection and a posterior-odds
+gate are applications of value-of-information reasoning (Sections~\ref{sec:problem}, \ref{sec:hybrid} and
+\ref{sec:bayes}); second, explicit conditions under which tournament aggregation of judge verdicts, which discards
+the vote, beats voting, including dependent candidates, repeated wrong answers, dependent judge errors and a
+plug-in estimate (Section~\ref{sec:theory}); third, a paired audit of one free-tier judge on six ground-truth
+benchmarks with stored candidate pools and judge outputs (Sections~\ref{sec:experiments}--\ref{sec:results}),
+from which we distill design guidelines (Section~\ref{sec:guidelines}).
 
 \begin{figure}[htbp]
 \centering
@@ -130,55 +128,30 @@ quantities the theory needs on stored runs and tests the resulting predictions w
 \label{fig:roadmap}
 \end{figure}
 
-The problem is one of decision-level fusion: the candidates are noisy sources that
-each state an answer, a vote fuses them for free, and a pairwise judge is a costly
-second source consulted to resolve disagreement \citep{campagner2023aggregation}. Fusion
-research asks which combination rule to use; we ask when a priced arbiter changes
-the outcome and what it costs.
-
-Operationally, vote-first selection has the structure of redundant inspection
-with adjudication on disagreement: several inexpensive assessments are combined
-by majority, and a costlier arbiter is consulted only when they fail to agree.
-Here each judge call has a price, so the question of when an additional
-comparison is worth buying is a measurement-allocation decision under costly
-information, and Theorem~\ref{thm:hybrid} states when this structure is optimal.
-
-\paragraph{Outcome and use case}
+In fusion terms, the candidates are noisy sources that each state an answer, a vote fuses them for free, and a
+pairwise judge is a costly second source consulted to resolve disagreement \citep{campagner2023aggregation}.
 \label{sec:outcome}
-The tested selector has no detected advantage over voting with homogeneous
-generation and performs worse in the pooled heterogeneous condition.
-This does not establish that stronger judges cannot help. The threshold
-analysis quantifies the reliability needed by a specified \emph{binary}
-selector under its assumptions; it is not a universal deployment test for
-soft-score or composite selectors. For applications with checkable answers,
-the practical contribution is an audit: retain candidates and judge outputs,
-compare selectors on the same problems, and distinguish ranking fit from
-answer accuracy before replacing voting.
-
-An application need not adopt the particular default weights to use this
-protocol. It can store one candidate pool per problem, freeze the judge
-outputs, and compare alternative aggregation or cost policies without
-confounding them with new generations. Applications with a reliable final
-answer extractor can include plurality directly; open-ended applications
-need a separately justified grouping or evaluation rule. The distinction
-between these settings matters: exact textual disagreement is not itself
-evidence that responses differ in meaning or quality.
-
-\paragraph{Application setting}
-The setting is the costed evaluation and verification of language-model outputs, such as benchmark
-harnesses and quality-assurance pipelines that must decide, for each question, how many paid judge
-calls to buy. In operations research terms this is an inspection-allocation problem: a free first
-stage (the vote) screens, and a priced second stage (the judge) is applied only where the first stage
-cannot decide. The audit measures the operating cost directly. Per 1{,}000 problems, judging every
-problem needs about \HybHomCallsCPerK{} pairwise comparisons in homogeneous pools ($N=3$) and
-\HybHetCallsCPerK{} in heterogeneous pools ($N=6$), while vote-first selection needs
-\HybHomCallsHPerK{} and \HybHetCallsHPerK{}. With a price $c$ per comparison and a value $V$ of a
-correct answer, a wider gate is justified when its accuracy gain times $V$ exceeds $c$ times the extra
-comparisons, so the break-even accuracies derived below translate into a break-even price ratio. No
-price is assumed here, and no deployed system is evaluated.
+The setting is the costed verification of language-model outputs, such as benchmark harnesses and
+quality-assurance pipelines that decide, per question, how many paid judge calls to buy. Per 1{,}000 problems,
+judging every problem needs about \HybHomCallsCPerK{} pairwise comparisons in homogeneous pools ($N=3$) and
+\HybHetCallsCPerK{} in heterogeneous pools ($N=6$), while vote-first selection needs \HybHomCallsHPerK{} and
+\HybHetCallsHPerK{}. No price is assumed and no deployed system is evaluated.
 
 \section{Related Work}
 \label{sec:related}
+
+\paragraph{Decision analysis and imperfect evaluators}
+Choosing among uncertain alternatives with the help of a costly, fallible evaluator is a classical problem. The
+value of sample information and the preference of a Bayesian decision maker for more informative experiments are
+long established \citep{blackwell1953,raiffa1961,howard1966}. Threshold rules state when a test is worth ordering
+\citep{pauker1980}, and sequential models state when a firm should keep gathering imperfect information before
+adopting an uncertain technology \citep{mccardle1985,ulu2009}. Error-prone evaluators who screen projects have been
+compared across organizational rules \citep{sah1986}; imperfect experts are optimally combined by log-odds weights
+\citep{nitzan1982}; and dependence among sources limits their joint value
+\citep{clemen1985}. In project portfolios selected on uncertain value estimates, the value of better information
+depends on how it is used to choose \citep{keisler2004,vilkkumaa2014}, and picking the alternative with the best noisy
+estimate overstates its value \citep{smith2006}. We use these results and do not
+claim them. Section~\ref{sec:problem} states how answer selection maps onto them and where it differs.
 
 \paragraph{Answer selection and judges}
 Universal self-consistency \citep{chen2023usc}, PAIRS \citep{liu2024pairs}
@@ -194,10 +167,7 @@ We average input orders \citep{tang2024permutation}. Errors can be shared
 \citep{kim2025correlated}; benchmark judge scores need
 not predict within-prompt selection quality \citep{landesberg2026bestofn}.
 Judges have also been benchmarked as test-time-scaling selectors
-\citep{zhou2025jetts}, repeated pairwise judgments have been aggregated
-with calibrated vote distributions \citep{dadkhahi2025calibrated}, and
-knockout-style pairwise selection with repeated comparisons has been given
-provable scaling laws \citep{chen2025provable}. Our setting differs in
+\citep{zhou2025jetts}. Our setting differs in
 analyzing complete finite tournaments against plurality voting and in
 auditing the resulting selectors against ground truth.
 
@@ -211,19 +181,6 @@ style bias far larger than position bias in its benchmarks
 \citep{soumik2026judging}; our order-averaging controls only position, so
 style effects remain untested here (Section~\ref{sec:future}).
 These findings motivate paired correctness evaluation.
-
-These approaches also make different uses of additional information.
-Universal self-consistency asks a model to identify agreement between
-free-form responses; pairwise ranking evaluates relations between
-responses; a trained verifier estimates correctness from task-specific
-supervision. They are not interchangeable baselines. Our experiments
-compare a training-free judge, universal self-consistency with the same
-judge model and stored-output selectors, and do not
-estimate the performance of a separately trained verifier. The
-coverage-versus-selection distinction in inference-time scaling
-\citep{snell2024scaling} motivates reporting both the
-availability of a correct answer and the fraction of that opportunity
-actually recovered.
 
 \paragraph{Ranking and voting}
 The Kemeny--Young rule \citep{kemeny1959mathematics,young1978kemeny}
@@ -257,35 +214,104 @@ selective-intervention criterion concerns the precision of majority
 overrides, rather than the mixed-pair accuracy needed by a complete
 Copeland tournament. Negative judge results alone are not the distinction.
 
-\paragraph{Decision-level fusion and ensembles}
-Combining the outputs of several classifiers is the core problem of
-decision-level fusion. A large comparison of aggregation models in ensemble
-learning finds that no rule dominates \citep{campagner2023aggregation};
-multi-classifier fusion has been applied to risk analysis \citep{pan2020multiclassifier},
-confidence ensembles weight members by their confidence \citep{zoppi2025confidence},
-and majority voting remains the default aggregator of crowdsourced labels, where
-semi-supervised refinements address its weaknesses \citep{yu2026semisupervised}.
-Two themes of this literature frame our model. The first is diversity of the
-ensemble: pool-generation work treats the diversity of the classifier pool as a
-design target \citep{monteiro2023diversity}; the collision share $s$ of
-Section~\ref{sec:collision} is its answer-level counterpart, the fraction of wrong
-answers that repeat. The second is cost: choosing which ensemble members to run
-trades accuracy against computation \citep{birman2022costeffective}; vote-first
-selection is such a policy at the level of judge calls. Pairwise aggregation also
-has counterparts in rank fusion, where consensus sets generalize Kemeny-type objectives
-for partial rankings \citep{aledo2025consensus}, and in decision support, where
-pairwise comparison and holistic judgments are compared as ways to combine
-judgments \citep{saenzroyo2025divide}. Our setting differs in that the sources are
-generated answers with a checkable, binary notion of correctness, the combiner is
-either a free vote or a priced judge, and the decision is which answer to return.
+\paragraph{Decision-level fusion}
+Combining several classifiers is the core problem of decision-level fusion; a large comparison of aggregation
+models finds that no rule dominates \citep{campagner2023aggregation}. Our sources are generated answers with a
+checkable, binary notion of correctness, the combiner is a free vote or a priced judge, and the decision is which
+answer to return.
 
-\paragraph{Language-model judges as fusion components}
-Language-model judges are now analyzed as components whose biases need explicit
-treatment, for example through a taxonomy of judge biases with debiasing
-optimization \citep{zhou2026robustjudges}. Our question is complementary: once
-several answers have been sampled, how should a vote or a pairwise judge select
-among them, and when is a costly judge comparison worth buying?
+\section{Problem formulation}
+\label{sec:problem}
 
+\paragraph{State, action and information}
+A system holds $N$ candidate answers to one question. Grouping identical final answers gives a partition $E$ into
+$J$ answer classes, observed at no cost. The unknown state $\theta\in\{0,1,\dots,J\}$ is the index of the correct
+class, with $\theta=0$ when no class is correct; at most one class can be correct. A model of how correct and wrong
+answers arise gives the posterior $\pi_j=\Pr(\theta=j\mid E)$. The action is the class $d\in\{1,\dots,J\}$ to
+return. Before acting, the decision maker may buy comparisons from an imperfect evaluator, the judge. A comparison
+of two candidates names one of them: if exactly one is correct it is named with probability $q\ge\tfrac12$,
+otherwise by a fair coin, and distinct pairs are conditionally independent given which candidates are correct
+(Proposition~\ref{prop:robust} drops this independence).
+
+\paragraph{Objective}
+A correct answer is worth $V$ and a comparison costs a fee $f$; let $c=f/V$. A policy $\delta$ chooses which
+comparisons to buy, possibly one at a time, and which class $d_\delta$ to return from $E$ and the outcomes bought.
+With $C_\delta$ the number of comparisons, the problem is
+\begin{equation}
+\max_\delta\; U(\delta)=\Pr(d_\delta=\theta)-c\,\mathbb{E}[C_\delta].
+\label{eq:objective}
+\end{equation}
+Three versions are solved here: free comparisons ($c=0$, Proposition~\ref{thm:hybrid}); at most one comparison of two
+classes at any $c$ (Proposition~\ref{thm:bayes-gate}); and repeated comparisons of two classes, numerically, by dynamic
+programming (Online Supplement). The optimal sequential choice among all pairs at $c>0$ is not solved.
+
+\paragraph{Value of information}
+Without comparisons the best accuracy is $\max_j\pi_j$. An experiment with outcome $o$ is worth
+$\mathrm{EVSI}(E)=\mathbb{E}\bigl[\max_j\Pr(\theta=j\mid E,o)\mid E\bigr]-\max_j\pi_j\ge0$, at most the value of
+perfect information $1-\pi_0-\max_j\pi_j$ \citep{raiffa1961,howard1966}. A single comparison is worth buying when
+$\mathrm{EVSI}(E)>c$; choosing several in sequence is a dynamic program. If a free observation already identifies
+the correct class, every further experiment is worthless.
+
+\paragraph{Policies}
+\emph{Voting} buys nothing and returns the largest class. \emph{Judging everywhere} buys all $\binom N2$
+comparisons and returns the Copeland winner, ignoring $E$. \emph{Vote-first} returns the largest class when it is
+unique and otherwise judges the tied candidates; it is optimal at $c=0$. The \emph{posterior-odds gate} compares the two most probable
+classes when the value of doing so exceeds $c$. The composite selector of Section~\ref{sec:formal-model} buys all
+comparisons and adds heuristic scores. Judging everywhere is not a Bayes rule: it replaces the information in $E$
+by the verdicts instead of updating $E$ with them. It can therefore lose to voting without contradicting
+$\mathrm{EVSI}\ge0$, and the break-even accuracies below measure when verdicts alone are worth more than the vote.
+
+\paragraph{Relation to investment with an imperfect evaluator}
+The answer classes play the role of projects, $\pi_j$ of their success probabilities after a free screen, the judge
+of a fallible evaluator with a fee, and returning an answer of committing to one project. Four features differ from
+the usual investment model. At most one alternative succeeds, so the states are exclusive rather than independent
+project values. The evaluator is relative: it compares two alternatives instead of grading one. The free signal is
+the grouping of the candidates themselves, which under some models reveals the state. And common practice
+aggregates evaluator reports by a tournament rule that discards the prior. Table~\ref{tab:novelty} records, for each
+result, the closest established result known to us and what the present paper adds.
+
+\begin{table}[htbp]
+\centering
+\caption{Relation of each result to established theory. ``Application'' marks a known principle worked out for
+this model; ``specific'' marks a calculation we did not find in the literature we searched.}
+\label{tab:novelty}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}Xl@{}}
+\toprule
+Result & Closest established result & Status \\
+\midrule
+Vote-first is Bayes-optimal (Prop.~\ref{thm:hybrid}) & value of information is zero once the state is known \citep{raiffa1961,howard1966} & application \\
+Posterior-odds gate (Prop.~\ref{thm:bayes-gate}) & value of a binary test, test thresholds, log-odds weights \citep{pauker1980,nitzan1982} & application \\
+Copeland versus vote break-even (Thm.~\ref{thm:threshold}, Cor.~\ref{thm:mixture}) & screening by fallible evaluators \citep{sah1986}; voting versus judging \citep{komiyama2025bestofinf} & specific \\
+Any candidate dependence and wrong-answer pattern (Props.~\ref{prop:dist-free}, \ref{prop:profile}) & law of total probability applied to Thm.~\ref{thm:threshold} & extension \\
+Plug-in estimate (Prop.~\ref{prop:plugin}) & estimating-equation asymptotics \citep{vandervaart1998} & application \\
+Dependent judge errors (Prop.~\ref{prop:robust}) & Fr\'echet bounds \citep{nelsen2006}; dependent sources \citep{clemen1985} & application \\
+Audit of stored pools & judges as selectors \citep{zhou2025jetts} & new data \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Notation of the decision problem and the theory; the composite selector's symbols are defined in
+Section~\ref{sec:formal-model}.}
+\label{tab:notation}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lXlX@{}}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$N$, $k$ & candidates per problem; number of them correct & $E$, $\theta$ & answer partition; index of the correct class \\
+$\pi_j$, $\pi_0$ & posterior that class $j$, or no class, is correct & $c=f/V$, $C_\delta$ & fee over value of a correct answer; comparisons bought \\
+$d$, $\delta$, $U$ & returned class; policy; its value & $\lambda$ & prior odds per unit of vote margin \\
+$q$, $q^*$ & judge accuracy on a mixed pair; its break-even value & $p$, $s$ & per-candidate accuracy; share of wrong answers that repeat a shared distractor \\
+$m_1\ge m_2$ & sizes of the two largest answer classes & $G_t$ & duel gated at vote margin $t$ \\
+$\mu_k$ & probability that exactly $k$ candidates are correct & $M_1$, $M_2$, $r_F$ & $\mathbb{E}[p(1-p)^2]$, $\mathbb{E}[p^2(1-p)]$ and $M_2/M_1$ \\
+$R$, $r$ & answer profile of a problem; a value of it & $\nu$, $g_r$ & plurality accuracy; Copeland-minus-plurality accuracy for profile $r$ \\
+$A(q)$, $B(q)$ & $(2q-1)(q+1)$ and $(3-2q)(1-q)$ & $a_{N,k}$ & Copeland accuracy with $k$ of $N$ correct; $a_k=a_{3,k}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Method}
 
@@ -305,7 +331,7 @@ and selection use their stored outputs. Self-consistency requires no API calls.}
 Sample $N$ candidates from one model or a round-robin model pool.
 An invalid slot (for example, no extractable answer letter) is retried up
 to three times with varied seeds; persistent failures are reported as
-ungraded. Confidence $C_i\in[0,1]$ comes from a judge call, cost $c_i$ is
+ungraded. Confidence $\gamma_i\in[0,1]$ comes from a judge call, length $\ell_i$ is
 word count, and consistency $K_i=|\{j:\text{text}_j=\text{text}_i\}|/N$
 counts exact full-text matches, unlike final-answer voting.
 
@@ -325,13 +351,13 @@ is a separate pointwise judge assessment, not an observed correctness
 frequency. Keeping these quantities separate makes it possible to remove
 or reweight one without changing the saved comparisons.
 
-\subsection{Formal Model}
+\subsection{Composite selector}
 \label{sec:formal-model}
 
 Let $x_i$ indicate selection and $v_i$ denote validity. The selector solves
 
 \begin{equation}
-\max \sum_i x_i\left(w_1Q_i+w_2C_i+w_4K_i-w_3c_i\right)
+\max \sum_i x_i\left(w_1Q_i+w_2\gamma_i+w_4K_i-w_3\ell_i\right)
 \label{eq:selection-obj}
 \end{equation}
 subject to selecting exactly one candidate ($\sum_i x_i=1$, $x_i\in\{0,1\}$), restricted to valid candidates ($x_i\le v_i$) whenever
@@ -350,7 +376,7 @@ All terms are linear once the candidates have been scored. The validity
 constraint excludes invalid candidates if at least one valid candidate
 exists; an optional minimum-quality threshold excludes candidates below
 that threshold. Thus feasibility restrictions and preference weights have
-different roles. A low-cost response is not permitted to bypass an active
+different roles. A short response is not permitted to bypass an active
 validity restriction, while an eligible response can win through a
 combination of quality, confidence, consistency and cost. Reporting the
 component scales is consequently important even when the final
@@ -373,23 +399,8 @@ correctness. The formulation and the guarantee are in Online Supplement Section~
 \section{When can a judge beat voting? Pairwise-accuracy thresholds}
 \label{sec:theory}
 
-\begin{table}[htbp]
-\centering
-\caption{Notation for Sections~\ref{sec:theory}--\ref{sec:results}; each symbol keeps one meaning.}
-\label{tab:notation}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{}lXlX@{}}
-\toprule
-Symbol & Meaning & Symbol & Meaning \\
-\midrule
-$N$, $k$ & candidates per problem; number of them correct & $\pi_k$, $n_k$ & share and count of problems with exactly $k$ correct \\
-$p$ & per-candidate accuracy (single-$p$ model) & $A(q)$, $B(q)$ & $(2q-1)(q+1)$ and $(3-2q)(1-q)$ \\
-$q$, $q^*$ & judge accuracy on a mixed pair; its break-even value & $r_F=m_2/m_1$ & effective-odds ratio of difficulty moments \\
-$s$ & share of wrong answers that repeat a shared distractor & $\rho$ & probability that a wrong candidate takes the shared answer (finite-pool thresholds) \\
-$\lambda$ & odds of the leading answer per unit of vote margin & $T$, $g_t$ & answer profile of a problem; Copeland-minus-plurality accuracy for profile $t$ \\
-\bottomrule
-\end{tabularx}
-\end{table}
+The closed forms use $N=3$; statements for general $N$ say so. Ties are broken uniformly in the model, whereas the
+empirical vote breaks them by candidate order.
 
 \paragraph{Model} Three candidates are independently correct with probability
 $p$, all correct candidates share the same final answer, and wrong answers
@@ -416,7 +427,7 @@ $p^{2}(1-p)$; (ii) the unique break-even accuracy $q^{*}(p)$ increases strictly 
 \end{theorem}
 
 \begin{proof}
-Conditional on exactly $k$ correct candidates, write $a_k$ for Copeland's
+Conditional on exactly $k$ correct candidates, write $a_k=a_{3,k}$ for Copeland's
 correct-selection probability. Then $a_0=0$, $a_3=1$.
 With one correct candidate, winning both mixed comparisons succeeds;
 winning exactly one succeeds only through a three-way tie, giving
@@ -472,9 +483,9 @@ $p$ & $q^{*}(p)$ \\
 \paragraph{Extensions and limits}
 The Online Supplement (Section~\ref{S-sec:s-threshold}) enumerates
 $N\le7$ and models wrong-answer collisions: each wrong candidate takes a
-shared attractor with probability $\rho$, otherwise a distinct answer.
-At $p=0.8,\rho=0$, the computed threshold rises from $0.804$ for $N=3$
-to $0.945$ for $N=7$; at $\rho=0.5$ it is approximately $0.82$ for
+shared distractor with probability $s$, otherwise a distinct answer.
+At $p=0.8,s=0$, the computed threshold rises from $0.804$ for $N=3$
+to $0.945$ for $N=7$; at $s=0.5$ it is approximately $0.82$ for
 $N=4,\ldots,7$. A monotone-coupling result bounds a pair-dependent
 judge using its \emph{minimum and maximum} mixed-pair accuracies, not their
 average (Corollary~\ref{S-cor:pairdep}). The supplement also gives a
@@ -488,11 +499,11 @@ candidates. Let $a_{N,k}(q)$ denote the probability that a uniformly
 tie-broken Copeland winner is correct. Enumerating all binary tournament
 outcomes gives
 \begin{equation}
-A_J(N,p,q)=\sum_{k=0}^{N}\binom Nk p^k(1-p)^{N-k}a_{N,k}(q).
+\mathrm{Acc}_J(N,p,q)=\sum_{k=0}^{N}\binom Nk p^k(1-p)^{N-k}a_{N,k}(q).
 \label{eq:judge-general}
 \end{equation}
 With distinct wrong answers, plurality succeeds whenever $k\ge2$ and
-with probability $1/N$ when $k=1$, that is $A_V(N,p)=1-(1-p)^N-(N-1)p(1-p)^{N-1}$. The computed break-even point equates these two accuracies. This is
+with probability $1/N$ when $k=1$, that is $\mathrm{Acc}_V(N,p)=1-(1-p)^N-(N-1)p(1-p)^{N-1}$. The computed break-even point equates these two accuracies. This is
 exhaustive enumeration of the finite comparison model, not an estimate
 from the benchmark observations; numerical root finding locates the
 crossing to the reported precision. The supplement compares it with an
@@ -501,16 +512,6 @@ independent Monte Carlo calculation.
 Online Supplement Table~\ref{S-tab:threshold-n} shows the effect of wrong-answer collisions. Shared wrong answers strengthen
 the competing wrong vote, whereas with distinct wrong answers two correct candidates suffice for plurality to succeed;
 Proposition~\ref{prop:profile} below handles any pattern of repeated wrong answers.
-
-The pair-dependent extension uses a coupling rather than substituting an
-average accuracy. Hold the correctness labels and comparison random
-numbers fixed, and increase one mixed-pair accuracy. The only possible
-change gives a correct candidate one additional win and a wrong candidate
-one fewer win; the correct fraction of the top-score set cannot decrease.
-Applying this change successively bounds selection accuracy between the
-uniform-$q_{\min}$ and uniform-$q_{\max}$ cases. This provides a conservative
-comparison when such bounds are available, without requiring every mixed
-pair to have exactly the same reliability.
 
 \subsection{Problems of differing difficulty}
 \label{sec:mixture}
@@ -523,16 +524,16 @@ the model given $p$. Write $A(q)=(2q-1)(q+1)$ and $B(q)=(3-2q)(1-q)$, so that th
 single-$p$ gap of Theorem~\ref{thm:threshold} is
 $A(q)\,p(1-p)^2-B(q)\,p^2(1-p)$.
 
-\begin{theorem}[Effective-odds threshold]
+\begin{corollary}[Effective-odds threshold]
 \label{thm:mixture}
-Let $m_1=\mathbb{E}_F[p(1-p)^2]>0$ and $m_2=\mathbb{E}_F[p^2(1-p)]$. The accuracy of
-Copeland minus that of plurality is $\Delta_F(q)=A(q)\,m_1-B(q)\,m_2$. It is positive
-if and only if $A(q)/B(q)>r_F:=m_2/m_1$, so the break-even accuracy $q^*_F\in(\tfrac12,1]$
+Let $M_1=\mathbb{E}_F[p(1-p)^2]>0$ and $M_2=\mathbb{E}_F[p^2(1-p)]$. The accuracy of
+Copeland minus that of plurality is $\Delta_F(q)=A(q)\,M_1-B(q)\,M_2$. For $q<1$ it is positive
+if and only if $A(q)/B(q)>r_F:=M_2/M_1$, so the break-even accuracy $q^*_F\in(\tfrac12,1)$
 is the unique root of $A/B=r_F$ and increases with $r_F$.
-\end{theorem}
+\end{corollary}
 
 The pooled threshold of Theorem~\ref{thm:threshold} is the special case
-$F=\delta_{\bar p}$, where $r_F=\bar p/(1-\bar p)$. Dispersion changes $r_F$, so two
+$F$ concentrated at $\bar p$, where $r_F=\bar p/(1-\bar p)$. Dispersion changes $r_F$, so two
 benchmarks with the same mean accuracy can have different break-even
 judges; Online Supplement Table~\ref{S-tab:mixture} gives Beta examples. A problem set needs no
 parametric $F$: if problem $i$ has $k_i$ of 3 candidates correct, the
@@ -546,42 +547,42 @@ problems' own difficulty (Section~\ref{sec:mixture-results}).
 \label{prop:dist-free}
 Let $N=3$ and let the correctness indicators of the three candidates have an arbitrary joint law: any dependence between
 candidates, any difficulty structure. Correct candidates share one answer, wrong answers are distinct, and the judge's binary
-comparisons are conditionally independent given the labels, with accuracy $q$ on mixed pairs. If $\pi_k$ is the probability that
+comparisons are conditionally independent given the labels, with accuracy $q$ on mixed pairs. If $\mu_k$ is the probability that
 exactly $k$ candidates are correct, then
-$\Delta(q)=\tfrac13\bigl[\pi_1A(q)-\pi_2B(q)\bigr]$, so judging everywhere beats voting if and only if
-$A(q)/B(q)>\pi_2/\pi_1$ (for $\pi_1>0$). Dependence between candidates matters only through the law of the number of correct
-candidates; Theorem~\ref{thm:mixture} is the case $\pi_1=3m_1$, $\pi_2=3m_2$ of conditional independence given difficulty.
+$\Delta(q)=\tfrac13\bigl[\mu_1A(q)-\mu_2B(q)\bigr]$, so judging everywhere beats voting if and only if
+$A(q)/B(q)>\mu_2/\mu_1$ (for $\mu_1>0$ and $q<1$). Dependence between candidates matters only through the law of the number of correct
+candidates; Corollary~\ref{thm:mixture} is the case $\mu_1=3M_1$, $\mu_2=3M_2$ of conditional independence given difficulty.
 \end{proposition}
 
-The argument does not use $N=3$: for any $N$, $\Delta(q)=\sum_k\pi_k\,[a_{N,k}(q)-\nu_k]$, with $a_{N,k}$ as in
+The argument does not use $N=3$: for any $N$, $\Delta(q)=\sum_k\mu_k\,[a_{N,k}(q)-\nu_k]$, with $a_{N,k}$ as in
 Equation~\eqref{eq:judge-general} and $\nu_k=0,\tfrac1N,1$ for $k=0,1,\ge2$. It is nondecreasing in $q$ (monotone coupling, label by
 label; Online Supplement), so the break-even is its smallest root.
 
-Real pools violate the other assumption as well: wrong candidates often repeat the same wrong answer. Call the \emph{profile} $t$ of a
+Real pools violate the other assumption as well: wrong candidates often repeat the same wrong answer. Call the \emph{profile} $r$ of a
 problem the number $k$ of correct candidates together with the sizes of the groups of identical wrong answers.
 
 \begin{proposition}[Break-even for any wrong-answer pattern]
 \label{prop:profile}
-For any joint law of the profile $T$ (any dependence between candidates, any pattern of repeated wrong answers) and independent
-comparisons, $\Delta(q)=\mathbb{E}\,g_T(q)$ with $g_t(q)=a_{N,k}(q)-\nu_t$, where $\nu_t$ is plurality's accuracy for profile $t$, and each
-$g_t$ is nondecreasing in $q$. For $N=3$ let $\pi_{1d}$ and $\pi_{1c}$ be the probabilities of one correct candidate with different and with
+For any joint law of the profile $R$ (any dependence between candidates, any pattern of repeated wrong answers) and independent
+comparisons, $\Delta(q)=\mathbb{E}\,g_R(q)$ with $g_r(q)=a_{N,k}(q)-\nu_r$, where $\nu_r$ is plurality's accuracy for profile $r$, and each
+$g_r$ is nondecreasing in $q$. For $N=3$ let $\mu_{1d}$ and $\mu_{1c}$ be the probabilities of one correct candidate with different and with
 identical wrong answers; then
-$\Delta(q)=\tfrac13\bigl[\pi_{1d}A(q)+\pi_{1c}(2q^2+q)-\pi_2B(q)\bigr]$.
+$\Delta(q)=\tfrac13\bigl[\mu_{1d}A(q)+\mu_{1c}(2q^2+q)-\mu_2B(q)\bigr]$.
 \end{proposition}
 
 \begin{proposition}[Plug-in break-even]
 \label{prop:plugin}
-Let problems be i.i.d. and let $\hat q^*$ be the smallest root of $n^{-1}\sum_i g_{T_i}(q)$. If $\Delta$ has a simple root $q^*$ with
+Let problems be i.i.d. and let $\hat q^*$ be the smallest root of $n^{-1}\sum_i g_{R_i}(q)$. If $\Delta$ has a simple root $q^*$ with
 $\Delta'(q^*)>0$, then $\hat q^*\to q^*$ almost surely and $\sqrt n(\hat q^*-q^*)\Rightarrow\mathcal N(0,\sigma^2)$ with
-$\sigma^2=\mathrm{Var}\,g_T(q^*)\big/\bigl(\mathbb{E}\,g_T'(q^*)\bigr)^2$. The percentile bootstrap over problems is consistent.
+$\sigma^2=\mathrm{Var}\,g_R(q^*)\big/\bigl(\mathbb{E}\,g_R'(q^*)\bigr)^2$. The percentile bootstrap over problems is consistent.
 \end{proposition}
 
 \begin{proposition}[Dependence between judge errors]
 \label{prop:robust}
 Let $N=3$ and let the three comparisons have any joint law given the labels with the stated marginals (accuracy $q$ on mixed pairs, fair
 coins otherwise). Copeland's accuracy given $k$ correct candidates lies in $[2q-1,q]$ for $k=1$ and in $[q,1]$ for $k=2$, and both ends
-are attained. Hence judging everywhere beats voting under every such dependence if and only if
-$q\ge q_{\mathrm{rob}}=\dfrac{4\pi_{1d}+3\pi_{1c}+3\pi_2}{3(2\pi_{1d}+2\pi_{1c}+\pi_2)}$, whereas for every $q\ge\tfrac12$ some dependence
+are attained. Hence judging everywhere is at least as accurate as voting under every such dependence if and only if
+$q\ge q_{\mathrm{rob}}=\dfrac{4\mu_{1d}+3\mu_{1c}+3\mu_2}{3(2\mu_{1d}+2\mu_{1c}+\mu_2)}$, whereas for every $q\ge\tfrac12$ some dependence
 makes it never worse than voting.
 \end{proposition}
 
@@ -590,24 +591,28 @@ The proofs are in Online Supplement Section~\ref{S-sec:s-new-proofs}.
 \subsection{Vote first, judge only on ties}
 \label{sec:hybrid}
 
-The model says more than a threshold. Because correct candidates share an
+Judging everywhere ignores the partition. A Bayes rule does not. Because correct candidates share an
 answer and wrong answers are distinct, any repeated answer is certainly
 correct. A judge can only help when all $N$ answers differ. Rule~H returns a
 most-voted answer and, if several answers tie, runs binary Copeland on the
 comparisons among the tied candidates only.
 
-\begin{theorem}[Vote-first fusion is optimal]
+\begin{proposition}[Vote-first selection is the Bayes rule]
 \label{thm:hybrid}
 Under the model, for any $N\ge 2$ and $q\ge\tfrac12$, Rule~H attains the maximum
 accuracy among all rules that observe the answer partition and the
 comparison outcomes, namely
-$P(k\ge2)+N\,p(1-p)^{N-1}\,a^{(N)}(q)$, where $a^{(N)}(q)\ge 1/N$ is the probability
+$P(k\ge2)+N\,p(1-p)^{N-1}\,a_{N,1}(q)$, where $a_{N,1}(q)\ge 1/N$ is the probability
 that Copeland selects the lone correct candidate among $N$ distinct answers. Hence
 Rule~H is at least as accurate as plurality and as Copeland for every $p$
 and $q\ge\tfrac12$: it has no break-even threshold.
-\end{theorem}
+\end{proposition}
 
-The proof (Appendix) is a Bayes argument: when all answers differ, the
+The proposition solves~\eqref{eq:objective} at $c=0$. When an answer repeats, buying nothing is optimal for every $c\ge0$;
+when all answers differ and $c>0$, buying fewer comparisons, or none, may be better, and that case is not solved here.
+
+This is the value-of-information principle of Section~\ref{sec:problem}: with a repeated answer the state is known
+and a comparison is worthless. The proof (Online Supplement) is the corresponding Bayes argument: when all answers differ, the
 posterior of a candidate being the only correct one is proportional to
 $q^{w}(1-q)^{N-1-w}$, increasing in its number of wins $w$. Exhaustive
 enumeration for $N\le4$ in exact rational arithmetic and for $N=5,6$ in floating
@@ -681,13 +686,14 @@ $p$ & $s$ & Plurality & $G_0$ & $G_1$ & $G_\infty$ \\
 \subsection{A Bayes-optimal gate}
 \label{sec:bayes}
 
-The margin gates $G_t$ above are heuristics, but the collision model has an exact posterior. Write $\pi_i$ for the
-probability, given the answer partition, that answer class $i$ is the correct one, and $\pi_1\ge\pi_2$ for the two largest.
+The margin gates $G_t$ above are heuristics, but the collision model has an exact posterior $\pi_j$, so the gate is
+the value-of-information rule of Section~\ref{sec:problem}. Order the classes so that $\pi_1\ge\pi_2$ are the two largest posteriors.
 
-\begin{theorem}[Posterior-odds gate]
+\begin{proposition}[Posterior-odds gate]
 \label{thm:bayes-gate}
-In the collision model, comparing the two classes of highest posterior with a judge of accuracy $q$ and following the judge
-changes the expected accuracy by $\max\{q\pi_2-(1-q)\pi_1,\,0\}$. Among policies that use the answer partition and compare these two
+In the collision model, comparing the two classes of highest posterior with a judge of accuracy $q\ge\tfrac12$ and then returning
+the class of higher updated posterior raises the expected accuracy by $\max\{q\pi_2-(1-q)\pi_1,\,0\}$; following the verdict
+unconditionally would change it by $q\pi_2-(1-q)\pi_1$, which can be negative. Among policies that use the answer partition and compare these two
 classes at most once, the Bayes-optimal one compares iff $q\pi_2-(1-q)\pi_1>c$, where $c$ is the cost of a comparison in units of accuracy.
 If the two largest classes have sizes $m_1\ge m_2\ge2$ and all other classes are singletons, then
 $\pi_1/\pi_2=\lambda^{\,m_1-m_2}$ with $\lambda=p/\bigl((1-p)s\bigr)$, so for $c=0$ and $\lambda>1$ the gate compares iff
@@ -695,12 +701,13 @@ $\pi_1/\pi_2=\lambda^{\,m_1-m_2}$ with $\lambda=p/\bigl((1-p)s\bigr)$, so for $c
 m_1-m_2<\frac{\log\bigl(q/(1-q)\bigr)}{\log\lambda}.
 \label{eq:margin-threshold}
 \end{equation}
-\end{theorem}
+\end{proposition}
 
-The result fuses two sources of evidence in log-odds. Each unit of vote margin contributes $\log\lambda$ in favor of the leading
+The value formula and the log-odds addition are classical \citep{raiffa1961,nitzan1982}; what the collision model supplies
+is the prior odds in terms of the vote margin. The result fuses two sources of evidence in log-odds. Each unit of vote margin contributes $\log\lambda$ in favor of the leading
 answer, one judge comparison contributes $\pm\log\bigl(q/(1-q)\bigr)$, and the judge should overrule the vote only when its
 evidence outweighs the vote's. For $s\to0$ we have $\lambda\to\infty$ and the threshold collapses to exact ties, which is
-Theorem~\ref{thm:hybrid}; collisions are exactly what lowers $\lambda$ and opens the gate. The proof is in the Online Supplement; the
+Proposition~\ref{thm:hybrid}; collisions are exactly what lowers $\lambda$ and opens the gate. The proof is in the Online Supplement; the
 posterior formula and the dominance claims were also checked by exhaustive enumeration over candidate-level labelings
 ($N\le7$). Online Supplement Table~\ref{S-tab:bayes-gate} shows that the Bayes gate is never below any margin gate and can be clearly above all of them
 (at $p=s=0.5$ and $q=0.8$ it reaches $78.1\%$ with $0.29$ comparisons per problem, against $76.6\%$ for the best margin gate).
@@ -1108,7 +1115,7 @@ language-model system whose final answers can be extracted and compared.
 \begin{enumerate}
 \item \textbf{Vote first.} Extract each candidate's final answer and return the plurality
 answer when it is unique. In the model, this loses nothing against voting and
-never needs a judge-accuracy threshold (Theorem~\ref{thm:hybrid}); on the stored
+never needs a judge-accuracy threshold (Proposition~\ref{thm:hybrid}); on the stored
 runs no accuracy difference against self-consistency was detected.
 \item \textbf{Call the judge only on ties.} Compare only the tied candidates. On the stored runs this
 needed \HybHomCallShare\% (homogeneous) and \HybHetCallShare\% (heterogeneous) of the
@@ -1180,24 +1187,18 @@ round-robin pool. The reported results describe the generation, extraction
 and retry protocols of Section~\ref{sec:experiments}. The theory assumes
 conditionally independent comparisons with one judge accuracy; the thresholds hold for any dependence between candidates and any pattern of wrong answers (Propositions~\ref{prop:dist-free}
 and \ref{prop:profile}), and for dependent judge errors through the worst-case bound of Proposition~\ref{prop:robust}
-($N=3$), while vote-first optimality (Theorem~\ref{thm:hybrid}) needs exchangeable and the gate (Theorem~\ref{thm:bayes-gate})
+($N=3$), while vote-first optimality (Proposition~\ref{thm:hybrid}) needs exchangeable and the gate (Proposition~\ref{thm:bayes-gate})
 independent candidates; the collision model does not model general correlated errors.
 
 \section{Conclusion}
 
-An exact finite-$N$ calculation specifies when binary Copeland selection
-beats plurality under a stylized model; with varying difficulty the
-break-even accuracy is set by an effective-odds ratio rather than pooled
-accuracy, and a vote-first rule that judges only on ties is optimal in the model
-and has no break-even threshold. A separate six-benchmark audit
-finds no detected homogeneous-pool advantage for the tested free-tier judge
-and a pooled heterogeneous-pool loss; on stored runs, vote-first selection
-removes that loss but, because exact ties are rare and the judge is near
-chance, adds no detectable accuracy over voting. The exact Kemeny reference and
-offline ablations distinguish ranking fit, objective design and answer
-accuracy. Together, the finite-pool calculation and stored-output audit
-separate the reliability needed by a specified selection rule from the
-performance observed for a particular judge configuration.
+Answer selection with a language-model judge is a decision with a costly, imperfect evaluator, and classical value
+of information settles its structure: update the vote with the judge only where the vote leaves doubt. What the
+paper adds is the accuracy a judge needs when, as is common, its verdicts replace the vote instead of updating it:
+explicit for three candidates, valid under dependent candidates and repeated wrong answers, and bounded under
+dependent judge errors. A six-benchmark audit finds no detected homogeneous-pool advantage for the tested
+free-tier judge and a pooled heterogeneous-pool loss; on stored runs, vote-first selection removes that loss but,
+because exact ties are rare and the judge is near chance, adds no detectable accuracy over voting.
 
 \section*{Data and code availability}
 Code, tables, pre-registration documents and public run files are archived
