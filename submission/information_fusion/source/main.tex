@@ -63,7 +63,7 @@
             country={Germany}}
 
 \begin{abstract}
-Systems built on language models often sample several answers and must return one: they can take the most frequent answer at no cost or pay for a pairwise judge that is itself unreliable. We formulate this as a Bayesian decision with a costly imperfect evaluator. Classical value of information then implies that vote-first selection and a posterior-odds gate are the Bayes rules of the stated models, and that a judge can lose to voting only when its verdicts replace, rather than update, the information in the vote. For the common tournament rule that does so, we derive the judge accuracy needed to match voting (80.35\% at 80\% candidate accuracy for three candidates), extend it to dependent candidates and repeated wrong answers, and bound the effect of dependent judge errors: it is \RobQProf{} on stored answer pools and at most \RobQWorst{}. We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over voting (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}) and a loss in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss with \HybHetCallShare\% of the judge comparisons but adds no detectable accuracy. The findings concern the tested judge, not stronger judges.
+Systems built on language models often sample several answers and must return one: they can take the most frequent answer at no cost or pay for a pairwise judge that is itself unreliable. We formulate this as a Bayesian decision with a costly imperfect evaluator. In the stated models, classical value of information then implies that vote-first selection is the Bayes rule when comparisons are free, that a posterior-odds gate decides when one costly comparison is worth buying, and that verdicts used to update the vote cannot lower accuracy, whereas verdicts that replace it can. For the common tournament rule that does so, we derive the judge accuracy needed to match voting (80.35\% at 80\% candidate accuracy for three candidates), extend it to dependent candidates and repeated wrong answers, and bound the effect of dependent judge errors: it is \RobQProf{} on stored answer pools and at most \RobQWorst{}. We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over voting (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}) and a loss in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss with \HybHetCallShare\% of the judge comparisons but adds no detectable accuracy. The findings concern the tested judge, not stronger judges.
 \end{abstract}
 
 \begin{keyword}
@@ -147,9 +147,11 @@ long established \citep{blackwell1953,raiffa1961,howard1966}. Threshold rules st
 \citep{pauker1980}, and sequential models state when a firm should keep gathering imperfect information before
 adopting an uncertain technology \citep{mccardle1985,ulu2009}. Error-prone evaluators who screen projects have been
 compared across organizational rules \citep{sah1986}; imperfect experts are optimally combined by log-odds weights
-\citep{nitzan1982}; and dependence among sources limits their joint value \citep{clemen1985}. We use these results and do not
-claim them. Section~\ref{sec:problem} states how answer selection maps onto them and where it differs. In
-language-model systems, cascades buy progressively costlier models only when needed \citep{chen2023frugalgpt}.
+\citep{nitzan1982}; and dependence among sources limits their joint value
+\citep{clemen1985}. In project portfolios selected on uncertain value estimates, the value of better information
+depends on how it is used to choose \citep{keisler2004,vilkkumaa2014}, and picking the alternative with the best noisy
+estimate overstates its value \citep{smith2006}. We use these results and do not
+claim them. Section~\ref{sec:problem} states how answer selection maps onto them and where it differs.
 
 \paragraph{Answer selection and judges}
 Universal self-consistency \citep{chen2023usc}, PAIRS \citep{liu2024pairs}
@@ -165,10 +167,7 @@ We average input orders \citep{tang2024permutation}. Errors can be shared
 \citep{kim2025correlated}; benchmark judge scores need
 not predict within-prompt selection quality \citep{landesberg2026bestofn}.
 Judges have also been benchmarked as test-time-scaling selectors
-\citep{zhou2025jetts}, repeated pairwise judgments have been aggregated
-with calibrated vote distributions \citep{dadkhahi2025calibrated}, and
-knockout-style pairwise selection with repeated comparisons has been given
-provable scaling laws \citep{chen2025provable}. Our setting differs in
+\citep{zhou2025jetts}. Our setting differs in
 analyzing complete finite tournaments against plurality voting and in
 auditing the resulting selectors against ground truth.
 
@@ -235,13 +234,16 @@ otherwise by a fair coin, and distinct pairs are conditionally independent given
 (Proposition~\ref{prop:robust} drops this independence).
 
 \paragraph{Objective}
-A correct answer is worth $V$ and a comparison costs $P_J$; let $c=P_J/V$. A policy $\delta$ chooses which
+A correct answer is worth $V$ and a comparison costs a fee $f$; let $c=f/V$. A policy $\delta$ chooses which
 comparisons to buy, possibly one at a time, and which class $d_\delta$ to return from $E$ and the outcomes bought.
 With $C_\delta$ the number of comparisons, the problem is
 \begin{equation}
 \max_\delta\; U(\delta)=\Pr(d_\delta=\theta)-c\,\mathbb{E}[C_\delta].
 \label{eq:objective}
 \end{equation}
+Three versions are solved here: free comparisons ($c=0$, Proposition~\ref{thm:hybrid}); at most one comparison of two
+classes at any $c$ (Proposition~\ref{thm:bayes-gate}); and repeated comparisons of two classes, numerically, by dynamic
+programming (Online Supplement). The optimal sequential choice among all pairs at $c>0$ is not solved.
 
 \paragraph{Value of information}
 Without comparisons the best accuracy is $\max_j\pi_j$. An experiment with outcome $o$ is worth
@@ -253,7 +255,7 @@ the correct class, every further experiment is worthless.
 \paragraph{Policies}
 \emph{Voting} buys nothing and returns the largest class. \emph{Judging everywhere} buys all $\binom N2$
 comparisons and returns the Copeland winner, ignoring $E$. \emph{Vote-first} returns the largest class when it is
-unique and otherwise judges the tied candidates. The \emph{posterior-odds gate} compares the two most probable
+unique and otherwise judges the tied candidates; it is optimal at $c=0$. The \emph{posterior-odds gate} compares the two most probable
 classes when the value of doing so exceeds $c$. The composite selector of Section~\ref{sec:formal-model} buys all
 comparisons and adds heuristic scores. Judging everywhere is not a Bayes rule: it replaces the information in $E$
 by the verdicts instead of updating $E$ with them. It can therefore lose to voting without contradicting
@@ -291,7 +293,8 @@ Audit of stored pools & judges as selectors \citep{zhou2025jetts} & new data \\
 
 \begin{table}[htbp]
 \centering
-\caption{Notation used from Section~\ref{sec:problem} on; each symbol keeps one meaning.}
+\caption{Notation of the decision problem and the theory; the composite selector's symbols are defined in
+Section~\ref{sec:formal-model}.}
 \label{tab:notation}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{@{}lXlX@{}}
@@ -299,7 +302,8 @@ Audit of stored pools & judges as selectors \citep{zhou2025jetts} & new data \\
 Symbol & Meaning & Symbol & Meaning \\
 \midrule
 $N$, $k$ & candidates per problem; number of them correct & $E$, $\theta$ & answer partition; index of the correct class \\
-$\pi_j$, $\pi_0$ & posterior that class $j$, or no class, is correct & $c$, $C_\delta$ & cost of a comparison in accuracy units; number bought \\
+$\pi_j$, $\pi_0$ & posterior that class $j$, or no class, is correct & $c=f/V$, $C_\delta$ & fee over value of a correct answer; comparisons bought \\
+$d$, $\delta$, $U$ & returned class; policy; its value & $\lambda$ & prior odds per unit of vote margin \\
 $q$, $q^*$ & judge accuracy on a mixed pair; its break-even value & $p$, $s$ & per-candidate accuracy; share of wrong answers that repeat a shared distractor \\
 $m_1\ge m_2$ & sizes of the two largest answer classes & $G_t$ & duel gated at vote margin $t$ \\
 $\mu_k$ & probability that exactly $k$ candidates are correct & $M_1$, $M_2$, $r_F$ & $\mathbb{E}[p(1-p)^2]$, $\mathbb{E}[p^2(1-p)]$ and $M_2/M_1$ \\
@@ -524,12 +528,12 @@ $A(q)\,p(1-p)^2-B(q)\,p^2(1-p)$.
 \label{thm:mixture}
 Let $M_1=\mathbb{E}_F[p(1-p)^2]>0$ and $M_2=\mathbb{E}_F[p^2(1-p)]$. The accuracy of
 Copeland minus that of plurality is $\Delta_F(q)=A(q)\,M_1-B(q)\,M_2$. For $q<1$ it is positive
-if and only if $A(q)/B(q)>r_F:=M_2/M_1$, so the break-even accuracy $q^*_F\in[\tfrac12,1)$
+if and only if $A(q)/B(q)>r_F:=M_2/M_1$, so the break-even accuracy $q^*_F\in(\tfrac12,1)$
 is the unique root of $A/B=r_F$ and increases with $r_F$.
 \end{corollary}
 
 The pooled threshold of Theorem~\ref{thm:threshold} is the special case
-$F=\delta_{\bar p}$, where $r_F=\bar p/(1-\bar p)$. Dispersion changes $r_F$, so two
+$F$ concentrated at $\bar p$, where $r_F=\bar p/(1-\bar p)$. Dispersion changes $r_F$, so two
 benchmarks with the same mean accuracy can have different break-even
 judges; Online Supplement Table~\ref{S-tab:mixture} gives Beta examples. A problem set needs no
 parametric $F$: if problem $i$ has $k_i$ of 3 candidates correct, the
@@ -603,6 +607,9 @@ that Copeland selects the lone correct candidate among $N$ distinct answers. Hen
 Rule~H is at least as accurate as plurality and as Copeland for every $p$
 and $q\ge\tfrac12$: it has no break-even threshold.
 \end{proposition}
+
+The proposition solves~\eqref{eq:objective} at $c=0$. When an answer repeats, buying nothing is optimal for every $c\ge0$;
+when all answers differ and $c>0$, buying fewer comparisons, or none, may be better, and that case is not solved here.
 
 This is the value-of-information principle of Section~\ref{sec:problem}: with a repeated answer the state is known
 and a comparison is worthless. The proof (Online Supplement) is the corresponding Bayes argument: when all answers differ, the

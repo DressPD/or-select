@@ -5,7 +5,8 @@ This section extends Section~\ref{M-sec:theory} beyond $N=3$. Unless stated
 otherwise, candidates are independent and, conditional on their correctness
 labels, comparisons are independent, same-class comparisons are fair, and
 top-score ties are broken uniformly. The results concern binary comparisons,
-not the empirical pipeline's averaged soft weights.
+not the empirical pipeline's averaged soft weights. Main-text symbols keep their meaning; symbols
+introduced inside a proof are local to that proof.
 
 \begin{lemma}[Monotone coupling]
 \label{lem:monotone}
@@ -172,15 +173,15 @@ result complements, rather than replaces, the threshold comparison.
 
 \begin{proposition}[Large-$N$ regimes]
 \label{prop:regimes}
-Let candidates be independent with correct-answer probability $p>0$, wrong answers taking finitely many values, and let $w_{\max}$ be the largest probability of any single wrong answer. (i) Plurality voting
-is correct with probability tending to $1$ if $p>w_{\max}$ and to $0$ if $p<w_{\max}$. (ii) If
+Let candidates be independent with correct-answer probability $p>0$, wrong answers taking finitely many values, and let $\omega_{\max}$ be the largest probability of any single wrong answer. (i) Plurality voting
+is correct with probability tending to $1$ if $p>\omega_{\max}$ and to $0$ if $p<\omega_{\max}$. (ii) If
 $q_{ij}\ge q_{\min}>\tfrac12$ for all mixed pairs, the Copeland selector is
 correct with probability at least $1-(1-p)^N-2N^{2}e^{-(q_{\min}-1/2)^{2}N/2}\to1$,
-whatever $w_{\max}$.
+whatever $\omega_{\max}$.
 \end{proposition}
 
-A better-than-chance judge can therefore rescue a pool when $p<w_{\max}$, where
-plurality fails asymptotically. When $p>w_{\max}$, both may be consistent; this does
+A better-than-chance judge can therefore rescue a pool when $p<\omega_{\max}$, where
+plurality fails asymptotically. When $p>\omega_{\max}$, both may be consistent; this does
 not determine their finite-$N$ difference. Aggregate accuracy across prompts
 does not identify the regime of each prompt. The distinction parallels
 reward-based selection analyses \citep{di2025bom}, without establishing a
@@ -205,12 +206,12 @@ cannot lower the share. If $w$ is the unique top scorer, the share before is $0$
 Averaging over the other outcomes gives the claim, and Corollary~\ref{cor:pairdep} follows by comparing with the uniform judges at $q_{\min}$
 and $q_{\max}$ (voting does not depend on the judge).
 
-\emph{Proposition~\ref{prop:regimes}.} (i) The count of the correct answer is Binomial$(N,p)$ and that of each wrong answer is Binomial$(N,\cdot)$ with success probability at most $w_{\max}$, the largest attaining it; by Hoeffding's inequality and a union bound over the finitely many answers, the correct answer is the unique plurality with probability tending to one if $p>w_{\max}$, and is beaten by the most popular wrong answer with probability tending to one if $p<w_{\max}$. (ii) Condition on the set of correct candidates, of size $k_c\ge1$ (probability $1-(1-p)^N$), and let
+\emph{Proposition~\ref{prop:regimes}.} (i) The count of the correct answer is Binomial$(N,p)$ and that of each wrong answer is Binomial$(N,\cdot)$ with success probability at most $\omega_{\max}$, the largest attaining it; by Hoeffding's inequality and a union bound over the finitely many answers, the correct answer is the unique plurality with probability tending to one if $p>\omega_{\max}$, and is beaten by the most popular wrong answer with probability tending to one if $p<\omega_{\max}$. (ii) Condition on the set of correct candidates, of size $k_c\ge1$ (probability $1-(1-p)^N$), and let
 $k_w=N-k_c$. A correct candidate's score is a sum of $N-1$ independent comparisons with mean at least
 $q_{\min}k_w+\tfrac12(k_c-1)$; a wrong candidate's has mean at most $(1-q_{\min})k_c+\tfrac12(k_w-1)$; the
 difference is at least $(q_{\min}-\tfrac12)N$. By Hoeffding's inequality each score is within
-$t=(q_{\min}-\tfrac12)N/2$ of its mean with probability at least
-$1-2\exp(-2t^2/(N-1))\ge1-2\exp(-(q_{\min}-\tfrac12)^2N/2)$. A union bound over the $N$ candidates gives
+$\xi=(q_{\min}-\tfrac12)N/2$ of its mean with probability at least
+$1-2\exp(-2\xi^2/(N-1))\ge1-2\exp(-(q_{\min}-\tfrac12)^2N/2)$. A union bound over the $N$ candidates gives
 the stated probability that every correct candidate outscores every wrong one, in which case the selected
 candidate is correct. \qed
 
@@ -219,13 +220,13 @@ at least two candidates are correct (its count then exceeds every wrong count, w
 all $N$ answers are tied and the correct one is chosen with probability $1/N$; with none it cannot be chosen. Hence
 $\mathrm{err}_V=(1-p)^N+Np(1-p)^{N-1}(1-1/N)$.
 
-\emph{Proposition~\ref{prop:lower}.} Fix $q>\tfrac12$ and $\eta\in(1-\tfrac1{2q},1)$ and let $K=\lceil\eta N\rceil$. Consider the event $E$ that
-exactly $K$ candidates are correct and a designated wrong candidate $w$ beats all of them (probability
-$\binom NK p^K(1-p)^{N-K}(1-q)^K\ge \frac{1}{N+1}e^{-N\,\mathrm{KL}(K/N\Vert p)}(1-q)^K$). Conditionally on $E$, $w$'s score is $K+\mathrm{Bin}(N-K-1,\tfrac12)$,
-with mean $(N+K-1)/2$; a correct candidate's score has mean at most $q(N-K-1)+(K-1)/2+0$ (it has already lost to $w$), and another wrong
-candidate's has mean $(1-q)K+(N-K-1)/2$. The gaps are $N(\tfrac12-q(1-\eta))+O(1)$ and $qK$, linear in $N$ and positive because
+\emph{Proposition~\ref{prop:lower}.} Fix $q>\tfrac12$ and $\eta\in(1-\tfrac1{2q},1)$ and let $n_\eta=\lceil\eta N\rceil$. Consider the event $H_N$ that
+exactly $n_\eta$ candidates are correct and a designated wrong candidate $w$ beats all of them (probability
+$\binom N{n_\eta} p^{n_\eta}(1-p)^{N-n_\eta}(1-q)^{n_\eta}\ge \frac{1}{N+1}e^{-N\,\mathrm{KL}(n_\eta/N\Vert p)}(1-q)^{n_\eta}$). Conditionally on $H_N$, $w$'s score is $n_\eta+\mathrm{Bin}(N-n_\eta-1,\tfrac12)$,
+with mean $(N+n_\eta-1)/2$; a correct candidate's score has mean at most $q(N-n_\eta-1)+(n_\eta-1)/2+0$ (it has already lost to $w$), and another wrong
+candidate's has mean $(1-q)n_\eta+(N-n_\eta-1)/2$. The gaps are $N(\tfrac12-q(1-\eta))+O(1)$ and $qn_\eta$, linear in $N$ and positive because
 $\eta>1-\tfrac1{2q}$. By Hoeffding's inequality and a union bound over the $N$ candidates, $w$ is the unique top scorer with conditional probability
-$1-O(N e^{-\kappa_0N})$ for some $\kappa_0>0$, so the Copeland selector errs on $E$ with probability at least $\tfrac12$ for large $N$. Therefore
+$1-O(N e^{-\kappa_0N})$ for some $\kappa_0>0$, so the Copeland selector errs on $H_N$ with probability at least $\tfrac12$ for large $N$. Therefore
 $\mathrm{err}_C\ge\frac{1}{2(N+1)}e^{-N[\mathrm{KL}(\eta\Vert p)+\eta\ln\frac1{1-q}+o(1)]}$. If $\Lambda(p,q)<-\ln(1-p)$ choose $\eta$
 with bracket below $-\ln(1-p)$; since $\mathrm{err}_V\le N(1-p)^{N-1}$ by Equation~\eqref{eq:vote-err}, $\mathrm{err}_C>\mathrm{err}_V$ for all large $N$.
 For the consequence: $\Lambda(p,q)$ is continuous and strictly increasing in $q$ (it equals an infimum of functions
@@ -243,8 +244,8 @@ Selection and comparison randomness are conditionally independent of $F$ given $
 $\mathbb{E}_F\Delta(p,q)=A(q)\,M_1-B(q)\,M_2$ by linearity. On $(\tfrac12,1]$, $A$ is strictly increasing
 from $A(\tfrac12)=0$ to $A(1)=2$, and $B$ is strictly decreasing from $B(\tfrac12)=1$ to $B(1)=0$, so
 $A/B$ increases strictly from $0$ to $\infty$. Since $M_1>0$, for $q<1$ the gap is positive iff $A/B>M_2/M_1=r_F$, the root is
-unique, and it increases with $r_F$. At $q=\tfrac12$ the gap is $-M_2\le0$ and at $q=1$ it is $2M_1>0$, so the root is
-in $[\tfrac12,1)$, equal to $\tfrac12$ only if $M_2=0$. \qed
+unique, and it increases with $r_F$. At $q=\tfrac12$ the gap is $-M_2$ and at $q=1$ it is $2M_1>0$, and $M_1>0$ implies
+$M_2>0$, so the root is in $(\tfrac12,1)$. \qed
 
 \emph{Proposition~\ref{M-thm:hybrid}.} Let $\varepsilon\in\{0,1\}^N$ be the correctness vector, $k=\sum_i\varepsilon_i$, and let the observation be
 the answer partition together with the $\binom N2$ comparison outcomes $o$. Correct candidates share one answer and wrong
@@ -304,23 +305,23 @@ theorem $\hat q^*=\phi(\hat\mu)$ near $\mu$ with $\partial\phi/\partial\mu_r=-g_
 delta method \citep{vandervaart1998} give a normal limit with variance $[\sum_r\mu_rg_r^2-(\sum_r\mu_rg_r)^2]/\Delta'(q^*)^2$, which is
 $\mathrm{Var}\,g_R(q^*)/(\mathbb{E}\,g_R'(q^*))^2$ because $\Delta(q^*)=0$. The bootstrap statement is the delta method for the bootstrap applied to the
 same smooth map. Resampling clusters instead of problems, as in the main results, accounts for within-cluster dependence that this i.i.d. statement
-ignores. When all wrong answers differ, $g_{(1)}=A/3$ and $g_{(2)}=-B/3$ and the variance reduces to $\mu_2(\mu_1+\mu_2)/(\mu_1^{3}h'(q^*)^{2})$ with
-$h=A/B$, $h'=(A'B-AB')/B^2$, $A'=4q+1$, $B'=4q-5$, which the tests confirm numerically.
+ignores. When all wrong answers differ, $g_{(1)}=A/3$ and $g_{(2)}=-B/3$ and the variance reduces to $\mu_2(\mu_1+\mu_2)/(\mu_1^{3}\psi'(q^*)^{2})$ with
+$\psi=A/B$, $\psi'=(A'B-AB')/B^2$, $A'=4q+1$, $B'=4q-5$, which the tests confirm numerically.
 
 \emph{Proposition~\ref{M-prop:robust}.} Let $h$ be the correct candidate and $w_1,w_2$ the wrong ones ($k=1$); let $X_1,X_2$ indicate that $h$ beats $w_1,w_2$
 (each with probability $q$) and $Y$ that $w_1$ beats $w_2$ (probability $\tfrac12$). Copeland selects $h$ with probability $1$ if $X_1=X_2=1$, with
-probability $\tfrac13$ in the three-way ties $(X_1,X_2,Y)\in\{(1,0,1),(0,1,0)\}$, and never otherwise, so $a_1=t+\tfrac13(a+b)$ with $t=\Pr(X_1=X_2=1)$,
-$a=\Pr(1,0,1)$, $b=\Pr(0,1,0)$. The Fr\'echet--Hoeffding bounds \citep{nelsen2006} give $\max(0,2q-1)\le t\le q$, and $a,b\ge0$ with $a+b\le2(q-t)$, so
-$2q-1\le a_1\le(2q+t)/3\le q$. The lower end is attained by $X_1+X_2\le1$ except with probability $t=2q-1$, together with $Y=0$ when $(X_1,X_2)=(1,0)$ and $Y=1$ when
+probability $\tfrac13$ in the three-way ties $(X_1,X_2,Y)\in\{(1,0,1),(0,1,0)\}$, and never otherwise, so $a_1=\zeta+\tfrac13(a+b)$ with $\zeta=\Pr(X_1=X_2=1)$,
+$a=\Pr(1,0,1)$, $b=\Pr(0,1,0)$. The Fr\'echet--Hoeffding bounds \citep{nelsen2006} give $\max(0,2q-1)\le \zeta\le q$, and $a,b\ge0$ with $a+b\le2(q-\zeta)$, so
+$2q-1\le a_1\le(2q+\zeta)/3\le q$. The lower end is attained by $X_1+X_2\le1$ except with probability $\zeta=2q-1$, together with $Y=0$ when $(X_1,X_2)=(1,0)$ and $Y=1$ when
 $(0,1)$ (then $\Pr(Y=1)=\Pr(X_1=X_2=1,Y=1)+1-q$ can be set to $\tfrac12$); the upper end by $X_1=X_2$. For $k=2$ let $h_1,h_2$ be the correct candidates, $w$ the wrong one,
 $X_i$ the event that $h_i$ beats $w$ and $Z$ that $h_1$ beats $h_2$. A correct candidate is selected with probability $1$ if $X_1=X_2=1$ or $(X_1,X_2,Z)\in\{(1,0,1),(0,1,0)\}$,
-with probability $\tfrac23$ in the ties $(1,0,0),(0,1,1)$, and never if $X_1=X_2=0$; hence $a_2=2q-t-\tfrac13(u_1+u_2)$ with $u_1=\Pr(1,0,0)$, $u_2=\Pr(0,1,1)$ and
-$u_i\le q-t$. So $a_2\le2q-t\le1$ and $a_2\ge(4q-t)/3\ge q$; the lower end is attained by $X_1=X_2$, the upper end by $t=2q-1$, $Z=1$ when $(X_1,X_2)=(1,0)$ and $Z=0$ when
+with probability $\tfrac23$ in the ties $(1,0,0),(0,1,1)$, and never if $X_1=X_2=0$; hence $a_2=2q-\zeta-\tfrac13(u_1+u_2)$ with $u_1=\Pr(1,0,0)$, $u_2=\Pr(0,1,1)$ and
+$u_i\le q-\zeta$. So $a_2\le2q-\zeta\le1$ and $a_2\ge(4q-\zeta)/3\ge q$; the lower end is attained by $X_1=X_2$, the upper end by $\zeta=2q-1$, $Z=1$ when $(X_1,X_2)=(1,0)$ and $Z=0$ when
 $(0,1)$. We also enumerated the vertices of the coupling polytope in exact rational arithmetic (\texttt{tests/test\_judge\_profiles.py}), which gives the same extremes. With these
 bounds the worst-case gap is $\Delta_{\min}(q)=\mu_{1d}(2q-\tfrac43)+\mu_{1c}(2q-1)+\mu_2(q-1)$, increasing in $q$ with root $q_{\mathrm{rob}}$, and the best-case gap
 $\Delta_{\max}(q)=\mu_{1d}(q-\tfrac13)+\mu_{1c}q\ge0$.
 
-For Beta-distributed difficulty $r_F=(\alpha+1)/(\beta+1)$, since $\mathbb{E}[p^a(1-p)^b]=B(\alpha+a,\beta+b)/B(\alpha,\beta)$ gives $M_1=\alpha\beta(\beta+1)/D$ and
+For Beta-distributed difficulty $r_F=(\alpha+1)/(\beta+1)$, since $\mathbb{E}[p^a(1-p)^b]=\mathrm{Beta}(\alpha+a,\beta+b)/\mathrm{Beta}(\alpha,\beta)$ gives $M_1=\alpha\beta(\beta+1)/D$ and
 $M_2=\alpha(\alpha+1)\beta/D$ with $D=(\alpha+\beta)(\alpha+\beta+1)(\alpha+\beta+2)$; Table~\ref{tab:mixture} lists the resulting break-even.
 
 \begin{table}[htbp]
@@ -661,11 +662,11 @@ The gate compares iff $q\pi_2>(1-q)\pi_1$, that is $\pi_1/\pi_2<q/(1-q)$, that i
 
 \begin{proof}[Proof of the gain formula in Proposition~\ref{M-thm:bayes-gate}]
 Compare classes $1$ and $2$ (posteriors $\pi_1\ge\pi_2\ge\pi_x$ for the others). If class $x$ is correct and neither $1$ nor $2$ is,
-the judge answers by a fair coin; so with $M=\max_{x\ge3}\pi_x$ the joint probabilities of the outcome ``$1$ wins'' and the
+the judge answers by a fair coin; so with $\bar\pi=\max_{x\ge3}\pi_x$ the joint probabilities of the outcome ``$1$ wins'' and the
 correct class are $\pi_1q$, $\pi_2(1-q)$ and $\pi_x/2$, and of the outcome ``$2$ wins'' are $\pi_1(1-q)$, $\pi_2q$ and $\pi_x/2$.
 The expected accuracy of the Bayes-optimal choice after the outcome is therefore
-$\max\{\pi_1q,\pi_2(1-q),M/2\}+\max\{\pi_1(1-q),\pi_2q,M/2\}$. Since $M\le\pi_2$ and $q\ge\tfrac12$, the first maximum equals
-$\pi_1q$ and in the second $M/2\le\pi_2q$, so the total is $\pi_1q+\max\{\pi_2q,\pi_1(1-q)\}$. Without a comparison the best
+$\max\{\pi_1q,\pi_2(1-q),\bar\pi/2\}+\max\{\pi_1(1-q),\pi_2q,\bar\pi/2\}$. Since $\bar\pi\le\pi_2$ and $q\ge\tfrac12$, the first maximum equals
+$\pi_1q$ and in the second $\bar\pi/2\le\pi_2q$, so the total is $\pi_1q+\max\{\pi_2q,\pi_1(1-q)\}$. Without a comparison the best
 accuracy is $\pi_1$. The gain is $\pi_1q+\max\{\pi_2q,\pi_1(1-q)\}-\pi_1=\max\{q\pi_2-(1-q)\pi_1,0\}$. When
 $q\pi_2>(1-q)\pi_1$ the maximum in the second term is $\pi_2q$, which is exactly the accuracy of following the judge. At comparison cost
 $c$ the Bayes-optimal policy compares iff the gain exceeds $c$, which is the stated condition.
@@ -673,16 +674,16 @@ $c$ the Bayes-optimal policy compares iff the gain exceeds $c$, which is the sta
 
 \paragraph{Sequential judging.}
 Suppose comparisons of classes $1$ and $2$ can be repeated independently. After $w_1$ wins for class $1$ and $w_2$ for class
-$2$, the unnormalized posterior masses are $\pi_1q^{w_1}(1-q)^{w_2}$, $\pi_2(1-q)^{w_1}q^{w_2}$ and $\pi_0\,2^{-(w_1+w_2)}$ for
+$2$, the unnormalized posterior masses are $\pi_1q^{w_1}(1-q)^{w_2}$, $\pi_2(1-q)^{w_1}q^{w_2}$ and $\pi_\emptyset\,2^{-(w_1+w_2)}$ for
 ``neither is correct''. Stopping returns the class with the larger mass, so the stopping reward is the larger of the two
 normalized masses, and continuing costs $c$ and moves to $(w_1+1,w_2)$ or $(w_1,w_2+1)$ with the predictive probabilities of the
 outcomes. Backward induction on this finite tree (at most nine comparisons) gives the optimal value and policy
-exactly (\texttt{solve\_sequence} in \texttt{scripts/bayes\_gate.py}). When $\pi_0=0$ the state reduces to the
+exactly (\texttt{solve\_sequence} in \texttt{scripts/bayes\_gate.py}). When $\pi_\emptyset=0$ the state reduces to the
 log-odds, which moves by $\pm\log(q/(1-q))$ per comparison, and the classical result on the optimality of the sequential
 probability ratio test with a linear sampling cost \citep{wald1948optimum,arrow1949bayes} implies a control-limit policy. For
-$\pi_0>0$ the premise of that result does not hold exactly; we verified by exhaustive computation on several parameter sets
+$\pi_\emptyset>0$ the premise of that result does not hold exactly; we verified by exhaustive computation on several parameter sets
 (tests in \texttt{tests/test\_bayes\_gate.py}) that for every number of comparisons used the set of win differences at which
-the policy continues is an interval. We do not claim a proof of this interval property for $\pi_0>0$.
+the policy continues is an interval. We do not claim a proof of this interval property for $\pi_\emptyset>0$.
 
 Table~\ref{tab:bayes-gate} compares the Bayes gate with the margin-gated duels.
 

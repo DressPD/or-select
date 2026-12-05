@@ -37,6 +37,26 @@ conditions for the widely used verdicts-replace-vote rule, and a paired audit.
 Whether that is enough for an operations research or decision analysis outlet
 is a judgement for the supervisor.
 
+## Search log (2026-12-06, general web search)
+
+| Query | Kept |
+|---|---|
+| McCardle 1985 "Information acquisition and the adoption of new technology" | McCardle 1985 |
+| Ulu Smith 2009 "Uncertainty, information acquisition, and technology adoption" | Ulu and Smith 2009 |
+| Sah Stiglitz 1986 architecture of economic systems, screening projects | Sah and Stiglitz 1986 |
+| Clemen Winkler 1985 value of information from dependent sources | Clemen and Winkler 1985 |
+| Nitzan Paroush 1982 optimal decision rules, dichotomous choice | Nitzan and Paroush 1982 |
+| Smith Winkler 2006 optimizer's curse | Smith and Winkler 2006 |
+| Howard 1966 information value theory | Howard 1966 |
+| Blackwell 1953 equivalent comparisons of experiments | Blackwell 1953 |
+| Pauker Kassirer 1980 threshold approach | Pauker and Kassirer 1980 |
+| value of imperfect information project selection screening imperfect evaluator, portfolio | Keisler 2004; Vilkkumaa et al. 2014 |
+| Ladha 1992 Condorcet jury theorem, correlated votes | not cited (dependence covered by Clemen and Winkler) |
+| FrugalGPT cost and performance | not cited (reference limit) |
+| value of information, LLM judge calls, answer selection, when to verify | no direct precedent found |
+| majority vote then arbiter on disagreement, break-even | clinical double reading only; no formal break-even found |
+| noisy pairwise comparisons versus plurality, probability of correct selection | no direct precedent found |
+
 ## Search scope and limits
 
 - Queries covered value of information, technology adoption with imperfect
@@ -44,8 +64,9 @@ is a judgement for the supervisor.
   sources, correlated Condorcet voting, tournament selection, adjudication of
   disagreements and decision-theoretic use of language-model judges.
 - Bibliographic data for the DOI-bearing additions were checked against
-  Crossref. Sah and Stiglitz (journal data) and Raiffa and Schlaifer (book) were
-  not checked against Crossref.
+  Crossref. Keisler, Vilkkumaa et al. and Smith and Winkler were also checked.
+  Sah and Stiglitz (journal data) and Raiffa and Schlaifer (book) were not
+  checked against Crossref.
 - **Full texts of the added references were not read.** Claims about them rest
   on abstracts, search summaries and standard knowledge. Read them before
   submission.
