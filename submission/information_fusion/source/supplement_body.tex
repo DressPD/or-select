@@ -243,8 +243,8 @@ $\Delta(p,q)=p(1-p)\bigl[(1-p)(2q-1)(q+1)-p(3-2q)(1-q)\bigr]=A(q)\,p(1-p)^2-B(q)
 Selection and comparison randomness are conditionally independent of $F$ given $p$, so the mixture gap is
 $\mathbb{E}_F\Delta(p,q)=A(q)\,M_1-B(q)\,M_2$ by linearity. On $(\tfrac12,1]$, $A$ is strictly increasing
 from $A(\tfrac12)=0$ to $A(1)=2$, and $B$ is strictly decreasing from $B(\tfrac12)=1$ to $B(1)=0$, so
-$A/B$ increases strictly from $0$ to $\infty$. Since $M_1>0$, for $q<1$ the gap is positive iff $A/B>M_2/M_1=r_F$, the root is
-unique, and it increases with $r_F$. At $q=\tfrac12$ the gap is $-M_2$ and at $q=1$ it is $2M_1>0$, and $M_1>0$ implies
+$A/B$ increases strictly from $0$ to $\infty$. Since $M_1>0$, for $q<1$ the gap is positive iff $A/B>M_2/M_1=\rho_F$, the root is
+unique, and it increases with $\rho_F$. At $q=\tfrac12$ the gap is $-M_2$ and at $q=1$ it is $2M_1>0$, and $M_1>0$ implies
 $M_2>0$, so the root is in $(\tfrac12,1)$. \qed
 
 \emph{Proposition~\ref{M-thm:hybrid}.} Let $\varepsilon\in\{0,1\}^N$ be the correctness vector, $k=\sum_i\varepsilon_i$, and let the observation be
@@ -253,8 +253,8 @@ answers are distinct, so the partition shows a repeated answer iff $k\ge2$, and 
 correct candidates. (a) If a repeated answer is present, any candidate holding a most-voted answer is correct with
 probability one, so no rule can do better, and Rule~H attains this. (b) If all answers are distinct, then $k\in\{0,1\}$. For
 candidate $i$, the joint probability that $i$ is the only correct candidate and $o$ occurs is
-$p(1-p)^{N-1}\,q^{w_i}(1-q)^{N-1-w_i}\,2^{-\binom{N-1}2}$, where $w_i$ is the number of wins of $i$ in the $N-1$ mixed pairs it
-belongs to, because the remaining pairs are fair coins. For $q>\tfrac12$ this is strictly increasing in $w_i$, and for
+$p(1-p)^{N-1}\,q^{z_i}(1-q)^{N-1-z_i}\,2^{-\binom{N-1}2}$, where $z_i$ is the number of wins of $i$ in the $N-1$ mixed pairs it
+belongs to, because the remaining pairs are fair coins. For $q>\tfrac12$ this is strictly increasing in $z_i$, and for
 $q=\tfrac12$ it does not depend on $i$. The Bayes rule therefore picks a candidate with the most wins, with uniform tie
 breaking; the number of wins of $i$ equals its Copeland score, because the pairs among the other candidates do not
 involve $i$. This is exactly Copeland on all $N$ candidates, which coincides with Rule~H when the tied set is all of them.
@@ -321,7 +321,7 @@ $(0,1)$. We also enumerated the vertices of the coupling polytope in exact ratio
 bounds the worst-case gap is $\Delta_{\min}(q)=\mu_{1d}(2q-\tfrac43)+\mu_{1c}(2q-1)+\mu_2(q-1)$, increasing in $q$ with root $q_{\mathrm{rob}}$, and the best-case gap
 $\Delta_{\max}(q)=\mu_{1d}(q-\tfrac13)+\mu_{1c}q\ge0$.
 
-For Beta-distributed difficulty $r_F=(\alpha+1)/(\beta+1)$, since $\mathbb{E}[p^a(1-p)^b]=\mathrm{Beta}(\alpha+a,\beta+b)/\mathrm{Beta}(\alpha,\beta)$ gives $M_1=\alpha\beta(\beta+1)/D$ and
+For Beta-distributed difficulty $\rho_F=(\alpha+1)/(\beta+1)$, since $\mathbb{E}[p^a(1-p)^b]=\mathrm{Beta}(\alpha+a,\beta+b)/\mathrm{Beta}(\alpha,\beta)$ gives $M_1=\alpha\beta(\beta+1)/D$ and
 $M_2=\alpha(\alpha+1)\beta/D$ with $D=(\alpha+\beta)(\alpha+\beta+1)(\alpha+\beta+2)$; Table~\ref{tab:mixture} lists the resulting break-even.
 
 \begin{table}[htbp]

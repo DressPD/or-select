@@ -306,7 +306,7 @@ $\pi_j$, $\pi_0$ & posterior that class $j$, or no class, is correct & $c=f/V$, 
 $d$, $\delta$, $U$ & returned class; policy; its value & $\lambda$ & prior odds per unit of vote margin \\
 $q$, $q^*$ & judge accuracy on a mixed pair; its break-even value & $p$, $s$ & per-candidate accuracy; share of wrong answers that repeat a shared distractor \\
 $m_1\ge m_2$ & sizes of the two largest answer classes & $G_t$ & duel gated at vote margin $t$ \\
-$\mu_k$ & probability that exactly $k$ candidates are correct & $M_1$, $M_2$, $r_F$ & $\mathbb{E}[p(1-p)^2]$, $\mathbb{E}[p^2(1-p)]$ and $M_2/M_1$ \\
+$\mu_k$ & probability that exactly $k$ candidates are correct & $M_1$, $M_2$, $\rho_F$ & $\mathbb{E}[p(1-p)^2]$, $\mathbb{E}[p^2(1-p)]$ and $M_2/M_1$ \\
 $R$, $r$ & answer profile of a problem; a value of it & $\nu$, $g_r$ & plurality accuracy; Copeland-minus-plurality accuracy for profile $r$ \\
 $A(q)$, $B(q)$ & $(2q-1)(q+1)$ and $(3-2q)(1-q)$ & $a_{N,k}$ & Copeland accuracy with $k$ of $N$ correct; $a_k=a_{3,k}$ \\
 \bottomrule
@@ -528,12 +528,12 @@ $A(q)\,p(1-p)^2-B(q)\,p^2(1-p)$.
 \label{thm:mixture}
 Let $M_1=\mathbb{E}_F[p(1-p)^2]>0$ and $M_2=\mathbb{E}_F[p^2(1-p)]$. The accuracy of
 Copeland minus that of plurality is $\Delta_F(q)=A(q)\,M_1-B(q)\,M_2$. For $q<1$ it is positive
-if and only if $A(q)/B(q)>r_F:=M_2/M_1$, so the break-even accuracy $q^*_F\in(\tfrac12,1)$
-is the unique root of $A/B=r_F$ and increases with $r_F$.
+if and only if $A(q)/B(q)>\rho_F:=M_2/M_1$, so the break-even accuracy $q^*_F\in(\tfrac12,1)$
+is the unique root of $A/B=\rho_F$ and increases with $\rho_F$.
 \end{corollary}
 
 The pooled threshold of Theorem~\ref{thm:threshold} is the special case
-$F$ concentrated at $\bar p$, where $r_F=\bar p/(1-\bar p)$. Dispersion changes $r_F$, so two
+$F$ concentrated at $\bar p$, where $\rho_F=\bar p/(1-\bar p)$. Dispersion changes $\rho_F$, so two
 benchmarks with the same mean accuracy can have different break-even
 judges; Online Supplement Table~\ref{S-tab:mixture} gives Beta examples. A problem set needs no
 parametric $F$: if problem $i$ has $k_i$ of 3 candidates correct, the
@@ -614,7 +614,7 @@ when all answers differ and $c>0$, buying fewer comparisons, or none, may be bet
 This is the value-of-information principle of Section~\ref{sec:problem}: with a repeated answer the state is known
 and a comparison is worthless. The proof (Online Supplement) is the corresponding Bayes argument: when all answers differ, the
 posterior of a candidate being the only correct one is proportional to
-$q^{w}(1-q)^{N-1-w}$, increasing in its number of wins $w$. Exhaustive
+$q^{z}(1-q)^{N-1-z}$, increasing in its number of wins $z$. Exhaustive
 enumeration for $N\le4$ in exact rational arithmetic and for $N=5,6$ in floating
 point confirms optimality and dominance. For example, at $N=6$, $p=0.3$ and
 $q=0.8$ the accuracies of plurality, Copeland and Rule~H are $63.0\%$, $70.7\%$

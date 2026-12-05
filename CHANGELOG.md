@@ -6,7 +6,7 @@
 - Vote-first and the posterior-odds gate restated as propositions applying value of information; novelty table.
 - Corrected: value-of-comparison statement of the gate; break-even interval `[1/2,1)` for mixed difficulty.
 - Notation: one meaning per symbol across main text, supplement and pipeline figure.
-- Decision-analysis literature added. Manuscript 34 pages, 50 references.
+- Decision-analysis literature added. Manuscript 35 pages, 50 references.
 
 ## Unreleased
 
