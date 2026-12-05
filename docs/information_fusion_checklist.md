@@ -6,7 +6,7 @@ Numbers marked generated come from `scripts/package_infofusion.py` (`submission/
 
 | Requirement | Status |
 |---|---|
-| Research article, 10 to 35 pages including figures, tables, references; at most 50 references | Pass (generated): 34 pages in the `elsarticle` preprint layout, 48 references (Miller 2024 added; the Wald and Arrow sequential-analysis references are now cited only in the supplement). Selector internals, ablations and the Kemeny reference moved to the supplement |
+| Research article, 10 to 35 pages including figures, tables, references; at most 50 references | Pass (generated): 34 pages in the `elsarticle` preprint layout, 50 references (decision-analysis literature added, peripheral fusion references removed). Selector internals, ablations and the Kemeny reference moved to the supplement |
 | Single anonymized review: author block allowed in the manuscript | Pass: author, affiliation, corresponding email and ORCID in `main.tex` |
 | LaTeX source files required, PDF alone not accepted; template | Pass: `elsarticle` class; sources in `source/` and `informationfusion-latex-source.zip`, rebuilt in a clean directory with no undefined references. The official journal template was not downloaded; the class is the Elsevier one |
 | Abstract at most 250 words, stand-alone | Pass (about 247 words) |

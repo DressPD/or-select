@@ -28,7 +28,7 @@
 
 \node[box,draw=ororange,right=0.7cm of gen] (score) {
   \textcolor{ororange}{\textbf{2. Score}}\\[4pt]
-  Judge confidence$_i \in [0,1]$ and cost$_i$ (word count).};
+  Judge confidence $\gamma_i \in [0,1]$ and length $\ell_i$ (word count).};
 
 \node[box,draw=orgray,right=0.7cm of score] (compare) {
   \textcolor{orgray}{\textbf{3. Compare}}\\[4pt]
@@ -36,7 +36,7 @@
 
 \node[box,draw=orblue,below=1.25cm of gen] (consist) {
   \textcolor{orblue}{\textbf{3b. Self-consistency}}\\[4pt]
-  consistency$_i = |\{j: \text{text}_j = \text{text}_i\}| / N$. Zero API cost.};
+  $K_i = |\{j: \text{text}_j = \text{text}_i\}| / N$. Zero API cost.};
 
 \node[box,draw=ororange,right=0.7cm of consist] (select) {
   \textcolor{ororange}{\textbf{4. Select}}\\[4pt]

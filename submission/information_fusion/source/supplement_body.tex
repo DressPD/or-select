@@ -9,36 +9,36 @@ not the empirical pipeline's averaged soft weights.
 
 \begin{lemma}[Monotone coupling]
 \label{lem:monotone}
-For every $N$ and every $\rho$, the probability that the Copeland selector
+For every $N$ and every $s$, the probability that the Copeland selector
 returns a correct candidate is nondecreasing in each $q_{ij}$.
 \end{lemma}
 
 \begin{corollary}[Pair-dependent judges]
 \label{cor:pairdep}
-Let $q^{*}(p,N,\rho)$ be the smallest uniform $q$ at which the selector ties
+Let $q^{*}(p,N,s)$ be the smallest uniform $q$ at which the selector ties
 voting. A judge with $q_{ij}\ge q^{*}$ for all mixed pairs is at least as accurate
 as voting; one with $q_{ij}\le q^{*}$ for all mixed pairs is at most as accurate.
 \end{corollary}
 
 Table~\ref{tab:threshold-n} gives $q^{*}$ computed exactly for $N=3,\dots,7$
-(the $N=3$, $\rho=0$ column reproduces Table~\ref{M-tab:threshold}). Two things stand
+(the $N=3$, $s=0$ column reproduces Table~\ref{M-tab:threshold}). Two things stand
 out. With distinct wrong answers the computed threshold rises over $N=3,\ldots,7$:
 at $p=0.8$ it goes from $0.804$ to $0.945$. Proposition~\ref{prop:lower}
-also gives a large-$N$ lower bound. With correlated wrong answers ($\rho=0.5$) voting is weaker
+also gives a large-$N$ lower bound. With correlated wrong answers ($s=0.5$) voting is weaker
 and the threshold is lower, about $0.82$ at $p=0.8$ for $N\ge4$. The
 direction of the relaxation is therefore the one a reader would expect, but its
 size is large enough that the realistic threshold is far from $\tfrac12$.
 
 \begin{table}[htbp]
 \centering
-\caption{Finite-pool break-even binary accuracy $q^*(p,N,\rho)$, computed
+\caption{Finite-pool break-even binary accuracy $q^*(p,N,s)$, computed
 by exhaustive tournament enumeration. A wrong candidate takes a shared
-wrong answer with probability $\rho$, otherwise a distinct wrong answer.}
+wrong answer with probability $s$, otherwise a distinct wrong answer.}
 \label{tab:threshold-n}
 \small
 \begin{tabular}{rrrrr}
 \toprule
- & \multicolumn{2}{c}{$\rho=0$} & \multicolumn{2}{c}{$\rho=0.5$} \\
+ & \multicolumn{2}{c}{$s=0$} & \multicolumn{2}{c}{$s=0.5$} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 $N$ & $p=0.5$ & $p=0.8$ & $p=0.5$ & $p=0.8$ \\
 \midrule
@@ -65,7 +65,7 @@ between the gaps at $q_{\min}$ and $q_{\max}$.
 \small
 \begin{tabular}{rrrrrr}
 \toprule
-$N$ & $p$ & $\rho$ & $q$ & Exact & Monte Carlo \\
+$N$ & $p$ & $s$ & $q$ & Exact & Monte Carlo \\
 \midrule
 \ThresholdValidationRows
 \bottomrule
@@ -90,7 +90,7 @@ $\mathrm{KL}(\eta\Vert p)=\eta\ln\frac{\eta}{p}+(1-\eta)\ln\frac{1-\eta}{1-p}$ a
 
 \begin{proposition}[Large-$N$ lower bound]
 \label{prop:lower}
-Let wrong answers be distinct ($\rho=0$) and the judge uniform with $\tfrac12<q<1$. If
+Let wrong answers be distinct ($s=0$) and the judge uniform with $\tfrac12<q<1$. If
 $\Lambda(p,q)<-\ln(1-p)$, there is $N_0$ such that for all $N\ge N_0$ the Copeland selector is strictly
 less accurate than plurality. Consequently $\liminf_{N\to\infty}q^{*}(p,N)\ge q_{\Lambda}(p)$, where
 $q_{\Lambda}(p)$ is the unique root of $\Lambda(p,q)=-\ln(1-p)$.
@@ -104,7 +104,7 @@ proposition is a lower bound, obtained by exhibiting one specific way in which C
 \begin{table}[htbp]
 \centering
 \caption{Plurality's error decay rate $-\ln(1-p)$, the large-$N$ lower bound $q_{\Lambda}(p)$ on
-$\liminf_N q^{*}(p,N)$ (Proposition~\ref{prop:lower}), and the exact $q^{*}(p,6)$ ($\rho=0$).}
+$\liminf_N q^{*}(p,N)$ (Proposition~\ref{prop:lower}), and the exact $q^{*}(p,6)$ ($s=0$).}
 \label{tab:threshold-lambda}
 \small
 \begin{tabular}{rrrr}
@@ -117,7 +117,7 @@ $p$ & $-\ln(1-p)$ & $q_{\Lambda}(p)$ & $q^{*}(p,6)$ \\
 \end{table}
 
 \paragraph{Structure of the wrong answers beyond a single attractor}
-The attractor model with parameter $\rho$ is one way to correlate wrong answers. We also
+The attractor model with parameter $s$ is one way to correlate wrong answers. We also
 drew each wrong answer uniformly from $D$ wrong values ($D=1$: all wrong answers coincide;
 $D=3$: the three distractors of a four-option question; $D=\infty$: all distinct).
 Table~\ref{tab:threshold-D} shows that the threshold is monotone in the structure: the fewer distinct wrong values, the
@@ -153,13 +153,13 @@ evaluates their effect by replay.
 
 \begin{table}[htbp]
 \centering
-\caption{Simulated accuracy (\%) of selection by Copeland score minus $\lambda\times$ an independent random
+\caption{Simulated accuracy (\%) of selection by Copeland score minus $w_3\times$ an independent random
 length, $N=3$, $p=0.8$ (plurality voting: 92.8\%; random pick: 80.0\%), 100{,}000 draws.}
 \label{tab:threshold-cost}
 \small
 \begin{tabular}{lrr}
 \toprule
-$\lambda$ & $q=0.6$ & $q=0.9$ \\
+$w_3$ & $q=0.6$ & $q=0.9$ \\
 \midrule
 \ThresholdCostRows
 \bottomrule
@@ -172,15 +172,15 @@ result complements, rather than replaces, the threshold comparison.
 
 \begin{proposition}[Large-$N$ regimes]
 \label{prop:regimes}
-Let candidates be independent with correct-answer probability $p>0$, wrong answers taking finitely many values, and let $m$ be the largest probability of any single wrong answer. (i) Plurality voting
-is correct with probability tending to $1$ if $p>m$ and to $0$ if $p<m$. (ii) If
+Let candidates be independent with correct-answer probability $p>0$, wrong answers taking finitely many values, and let $w_{\max}$ be the largest probability of any single wrong answer. (i) Plurality voting
+is correct with probability tending to $1$ if $p>w_{\max}$ and to $0$ if $p<w_{\max}$. (ii) If
 $q_{ij}\ge q_{\min}>\tfrac12$ for all mixed pairs, the Copeland selector is
 correct with probability at least $1-(1-p)^N-2N^{2}e^{-(q_{\min}-1/2)^{2}N/2}\to1$,
-whatever $m$.
+whatever $w_{\max}$.
 \end{proposition}
 
-A better-than-chance judge can therefore rescue a pool when $p<m$, where
-plurality fails asymptotically. When $p>m$, both may be consistent; this does
+A better-than-chance judge can therefore rescue a pool when $p<w_{\max}$, where
+plurality fails asymptotically. When $p>w_{\max}$, both may be consistent; this does
 not determine their finite-$N$ difference. Aggregate accuracy across prompts
 does not identify the regime of each prompt. The distinction parallels
 reward-based selection analyses \citep{di2025bom}, without establishing a
@@ -192,20 +192,20 @@ universal explanation for the empirical results.
 
 \label{app:proof2}
 
-\emph{Lemma~\ref{lem:monotone}.} Fix a mixed pair $(c,w)$ with $c$ correct and $w$ wrong and
-condition on all other comparison outcomes; the outcome of $(c,w)$ is a
-Bernoulli($q_{cw}$) variable that is the only one depending on $q_{cw}$, so it
-suffices to show that changing it from ``$w$ wins'' to ``$c$ wins'' cannot lower the
-probability that the selected candidate is correct. The change raises $c$'s score by one and lowers $w$'s by one.
+\emph{Lemma~\ref{lem:monotone}.} Fix a mixed pair $(h,w)$ with $h$ correct and $w$ wrong and
+condition on all other comparison outcomes; the outcome of $(h,w)$ is a
+Bernoulli($q_{hw}$) variable that is the only one depending on $q_{hw}$, so it
+suffices to show that changing it from ``$w$ wins'' to ``$h$ wins'' cannot lower the
+probability that the selected candidate is correct. The change raises $h$'s score by one and lowers $w$'s by one.
 Let $T$ be the set of top scorers before and $T'$ after, and let the selected candidate be uniform on the top set, so the success
-probability is the share of correct candidates in it. If $c\in T$, then $T'=\{c\}$, which is correct. If
-$c\notin T$ and $w\notin T$, then $T'=T$ or $T'=T\cup\{c\}$; adding a correct candidate cannot lower a
-share that is at most one. If $w\in T$ and $|T|>1$, then $T'$ removes $w$ and possibly adds $c$, which
+probability is the share of correct candidates in it. If $h\in T$, then $T'=\{h\}$, which is correct. If
+$h\notin T$ and $w\notin T$, then $T'=T$ or $T'=T\cup\{h\}$; adding a correct candidate cannot lower a
+share that is at most one. If $w\in T$ and $|T|>1$, then $T'$ removes $w$ and possibly adds $h$, which
 cannot lower the share. If $w$ is the unique top scorer, the share before is $0$. In every case the share does not decrease.
 Averaging over the other outcomes gives the claim, and Corollary~\ref{cor:pairdep} follows by comparing with the uniform judges at $q_{\min}$
 and $q_{\max}$ (voting does not depend on the judge).
 
-\emph{Proposition~\ref{prop:regimes}.} (i) The count of the correct answer is Binomial$(N,p)$ and that of each wrong answer is Binomial$(N,\cdot)$ with success probability at most $m$, the largest attaining $m$; by Hoeffding's inequality and a union bound over the finitely many answers, the correct answer is the unique plurality with probability tending to one if $p>m$, and is beaten by the most popular wrong answer with probability tending to one if $p<m$. (ii) Condition on the set of correct candidates, of size $k_c\ge1$ (probability $1-(1-p)^N$), and let
+\emph{Proposition~\ref{prop:regimes}.} (i) The count of the correct answer is Binomial$(N,p)$ and that of each wrong answer is Binomial$(N,\cdot)$ with success probability at most $w_{\max}$, the largest attaining it; by Hoeffding's inequality and a union bound over the finitely many answers, the correct answer is the unique plurality with probability tending to one if $p>w_{\max}$, and is beaten by the most popular wrong answer with probability tending to one if $p<w_{\max}$. (ii) Condition on the set of correct candidates, of size $k_c\ge1$ (probability $1-(1-p)^N$), and let
 $k_w=N-k_c$. A correct candidate's score is a sum of $N-1$ independent comparisons with mean at least
 $q_{\min}k_w+\tfrac12(k_c-1)$; a wrong candidate's has mean at most $(1-q_{\min})k_c+\tfrac12(k_w-1)$; the
 difference is at least $(q_{\min}-\tfrac12)N$. By Hoeffding's inequality each score is within
@@ -225,7 +225,7 @@ $\binom NK p^K(1-p)^{N-K}(1-q)^K\ge \frac{1}{N+1}e^{-N\,\mathrm{KL}(K/N\Vert p)}
 with mean $(N+K-1)/2$; a correct candidate's score has mean at most $q(N-K-1)+(K-1)/2+0$ (it has already lost to $w$), and another wrong
 candidate's has mean $(1-q)K+(N-K-1)/2$. The gaps are $N(\tfrac12-q(1-\eta))+O(1)$ and $qK$, linear in $N$ and positive because
 $\eta>1-\tfrac1{2q}$. By Hoeffding's inequality and a union bound over the $N$ candidates, $w$ is the unique top scorer with conditional probability
-$1-O(N e^{-cN})$, so the Copeland selector errs on $E$ with probability at least $\tfrac12$ for large $N$. Therefore
+$1-O(N e^{-\kappa_0N})$ for some $\kappa_0>0$, so the Copeland selector errs on $E$ with probability at least $\tfrac12$ for large $N$. Therefore
 $\mathrm{err}_C\ge\frac{1}{2(N+1)}e^{-N[\mathrm{KL}(\eta\Vert p)+\eta\ln\frac1{1-q}+o(1)]}$. If $\Lambda(p,q)<-\ln(1-p)$ choose $\eta$
 with bracket below $-\ln(1-p)$; since $\mathrm{err}_V\le N(1-p)^{N-1}$ by Equation~\eqref{eq:vote-err}, $\mathrm{err}_C>\mathrm{err}_V$ for all large $N$.
 For the consequence: $\Lambda(p,q)$ is continuous and strictly increasing in $q$ (it equals an infimum of functions
@@ -237,16 +237,16 @@ $q^{*}(p,N)>q_\Lambda-\epsilon$ for large $N$. \qed
 \section{Proofs for the difficulty-mixture and vote-first results}
 \label{sec:s-new-proofs}
 
-\emph{Theorem~\ref{M-thm:mixture}.} By Theorem~\ref{M-thm:threshold} the accuracy gap for a fixed $p$ is
+\emph{Corollary~\ref{M-thm:mixture}.} By Theorem~\ref{M-thm:threshold} the accuracy gap for a fixed $p$ is
 $\Delta(p,q)=p(1-p)\bigl[(1-p)(2q-1)(q+1)-p(3-2q)(1-q)\bigr]=A(q)\,p(1-p)^2-B(q)\,p^2(1-p)$.
 Selection and comparison randomness are conditionally independent of $F$ given $p$, so the mixture gap is
-$\mathbb{E}_F\Delta(p,q)=A(q)\,m_1-B(q)\,m_2$ by linearity. On $(\tfrac12,1]$, $A$ is strictly increasing
+$\mathbb{E}_F\Delta(p,q)=A(q)\,M_1-B(q)\,M_2$ by linearity. On $(\tfrac12,1]$, $A$ is strictly increasing
 from $A(\tfrac12)=0$ to $A(1)=2$, and $B$ is strictly decreasing from $B(\tfrac12)=1$ to $B(1)=0$, so
-$A/B$ increases strictly from $0$ to $\infty$. Since $m_1>0$, the gap is positive iff $A/B>m_2/m_1=r_F$, the root is
-unique, and it increases with $r_F$. At $q=\tfrac12$ the gap is $-B(\tfrac12)m_2\le0$, so the root is
-in $(\tfrac12,1]$. \qed
+$A/B$ increases strictly from $0$ to $\infty$. Since $M_1>0$, for $q<1$ the gap is positive iff $A/B>M_2/M_1=r_F$, the root is
+unique, and it increases with $r_F$. At $q=\tfrac12$ the gap is $-M_2\le0$ and at $q=1$ it is $2M_1>0$, so the root is
+in $[\tfrac12,1)$, equal to $\tfrac12$ only if $M_2=0$. \qed
 
-\emph{Theorem~\ref{M-thm:hybrid}.} Let $c\in\{0,1\}^N$ be the correctness vector, $k=\sum_i c_i$, and let the observation be
+\emph{Proposition~\ref{M-thm:hybrid}.} Let $\varepsilon\in\{0,1\}^N$ be the correctness vector, $k=\sum_i\varepsilon_i$, and let the observation be
 the answer partition together with the $\binom N2$ comparison outcomes $o$. Correct candidates share one answer and wrong
 answers are distinct, so the partition shows a repeated answer iff $k\ge2$, and then the repeated answer is held exactly by the
 correct candidates. (a) If a repeated answer is present, any candidate holding a most-voted answer is correct with
@@ -257,9 +257,9 @@ belongs to, because the remaining pairs are fair coins. For $q>\tfrac12$ this is
 $q=\tfrac12$ it does not depend on $i$. The Bayes rule therefore picks a candidate with the most wins, with uniform tie
 breaking; the number of wins of $i$ equals its Copeland score, because the pairs among the other candidates do not
 involve $i$. This is exactly Copeland on all $N$ candidates, which coincides with Rule~H when the tied set is all of them.
-Hence Rule~H is Bayes-optimal with accuracy $P(k\ge2)+Np(1-p)^{N-1}a^{(N)}(q)$, where $a^{(N)}(q)$ is the probability
-that the lone correct candidate is selected. At $q=\tfrac12$ symmetry gives $a^{(N)}=1/N$, and by Lemma~\ref{lem:monotone}
-$a^{(N)}$ is nondecreasing in $q$, so $a^{(N)}(q)\ge1/N$ for $q\ge\tfrac12$. Plurality scores $1$ when $k\ge2$ and $1/N$
+Hence Rule~H is Bayes-optimal with accuracy $P(k\ge2)+Np(1-p)^{N-1}a_{N,1}(q)$, where $a_{N,1}(q)$ is the probability
+that the lone correct candidate is selected. At $q=\tfrac12$ symmetry gives $a_{N,1}=1/N$, and by Lemma~\ref{lem:monotone}
+$a_{N,1}$ is nondecreasing in $q$, so $a_{N,1}(q)\ge1/N$ for $q\ge\tfrac12$. Plurality scores $1$ when $k\ge2$ and $1/N$
 when $k=1$ (uniform choice among $N$ distinct answers), so Rule~H is at least as accurate. Copeland scores at most $1$ when
 $k\ge2$ and equals Rule~H when $k\in\{0,1,N\}$, so Rule~H is also at least as accurate as Copeland. \qed
 
@@ -274,54 +274,54 @@ answer and wrong answers are distinct, so plurality is correct with probability 
 correct. The three comparisons are conditionally independent given $\varepsilon$ with the same law for every $\varepsilon$ having the same $k$
 (a mixed pair favors the correct candidate with probability $q$, a same-class pair is a fair coin), and ties are broken uniformly, so Copeland's
 accuracy given $\varepsilon$ is $a_k(q)$ from the proof of Theorem~\ref{M-thm:threshold}, again free of which candidates are correct. Averaging over the
-joint law of $\varepsilon$ gives $\Delta=\sum_k\pi_k\,(a_k-\text{plurality}_k)$; since $a_0=0$, $a_3=1$, $a_1-\tfrac13=A(q)/3$ and
-$a_2-1=-B(q)/3$, this equals $[\pi_1A(q)-\pi_2B(q)]/3$. Because $A/B$ increases from $0$ to $\infty$ on $(\tfrac12,1)$, the sign of $\Delta$
-changes once, at the root of $A/B=\pi_2/\pi_1$. Under conditional independence given difficulty $p$ the probabilities are
-$\pi_1=3\,\mathbb{E}[p(1-p)^2]$ and $\pi_2=3\,\mathbb{E}[p^2(1-p)]$, which is Theorem~\ref{M-thm:mixture}.
+joint law of $\varepsilon$ gives $\Delta=\sum_k\mu_k\,(a_k-\text{plurality}_k)$; since $a_0=0$, $a_3=1$, $a_1-\tfrac13=A(q)/3$ and
+$a_2-1=-B(q)/3$, this equals $[\mu_1A(q)-\mu_2B(q)]/3$. Because $A/B$ increases from $0$ to $\infty$ on $(\tfrac12,1)$, the sign of $\Delta$
+changes once, at the root of $A/B=\mu_2/\mu_1$. Under conditional independence given difficulty $p$ the probabilities are
+$\mu_1=3\,\mathbb{E}[p(1-p)^2]$ and $\mu_2=3\,\mathbb{E}[p^2(1-p)]$, which is Corollary~\ref{M-thm:mixture}.
 For general $N$ the same conditioning applies: given $\varepsilon$ with $k$ ones, plurality is correct with probability $\nu_k=0,\tfrac1N,1$ (for $k=0$,
 $k=1$, $k\ge2$) and Copeland with probability $a_{N,k}(q)$, neither depending on which candidates are correct, so
-$\Delta=\sum_k\pi_k\,[a_{N,k}-\nu_k]$. Monotonicity in $q$ is Lemma~\ref{lem:monotone} applied given $\varepsilon$. Rule~H returns plurality's answer
+$\Delta=\sum_k\mu_k\,[a_{N,k}-\nu_k]$. Monotonicity in $q$ is Lemma~\ref{lem:monotone} applied given $\varepsilon$. Rule~H returns plurality's answer
 unless all $N$ answers differ, so given $\varepsilon$ its accuracy is $1$ for $k\ge2$, $a_{N,1}(q)$ for $k=1$ and $0$ for $k=0$, at least the larger of
-the two other selectors' conditional accuracies; this gives the dominance claim of Theorem~\ref{M-thm:hybrid} under any joint law. Optimality among all
+the two other selectors' conditional accuracies; this gives the dominance claim of Proposition~\ref{M-thm:hybrid} under any joint law. Optimality among all
 rules uses the posterior over which candidate is the lone correct one, which is uniform only for exchangeable candidates; with
-$\Pr(\varepsilon=(1,0,0))=0.9$ and $\Pr(\varepsilon=(0,1,0))=0.1$, always returning $c_0$ beats Rule~H for $q$ near $\tfrac12$. The checks are in
+$\Pr(\varepsilon=(1,0,0))=0.9$ and $\Pr(\varepsilon=(0,1,0))=0.1$, always returning the first candidate beats Rule~H for $q$ near $\tfrac12$. The checks are in
 \texttt{tests/test\_break\_even\_theory.py}.
 
-\emph{Proposition~\ref{M-prop:profile}.} Condition on the profile $t$ and the correctness vector $\varepsilon$. Plurality's accuracy is a function
-$\nu_t$ of the profile alone (ties are broken uniformly over the tied answers). Copeland's accuracy depends on $\varepsilon$ only through $k$: a mixed pair
+\emph{Proposition~\ref{M-prop:profile}.} Condition on the profile $r$ and the correctness vector $\varepsilon$. Plurality's accuracy is a function
+$\nu_r$ of the profile alone (ties are broken uniformly over the tied answers). Copeland's accuracy depends on $\varepsilon$ only through $k$: a mixed pair
 favors the correct candidate with probability $q$, and every other pair, whether its two answers are identical or two different wrong ones, is a fair
 coin, so the comparison law given $\varepsilon$ does not see the wrong-answer pattern; ties are broken uniformly over candidates. Hence
-$\Delta=\mathbb{E}[a_{N,k}(q)-\nu_T]=\mathbb{E}\,g_T(q)$, and each $g_t$ is nondecreasing by Lemma~\ref{lem:monotone} given $\varepsilon$, because plurality
+$\Delta=\mathbb{E}[a_{N,k}(q)-\nu_R]=\mathbb{E}\,g_R(q)$, and each $g_r$ is nondecreasing by Lemma~\ref{lem:monotone} given $\varepsilon$, because plurality
 does not depend on $q$. For $N=3$ the profiles with $k=1$ are $(1,\{1,1\})$, with $\nu=\tfrac13$ (three tied answers), and $(1,\{2\})$, with $\nu=0$ (the
 repeated wrong answer leads); $k=2$ and $k=3$ give $\nu=1$ and $k=0$ gives $\nu=0$. With $a_1=(2q^2+q)/3$ and $a_2=(5q-2q^2)/3$ (proof of
 Theorem~\ref{M-thm:threshold}) the stated expression follows.
 
-\emph{Proposition~\ref{M-prop:plugin}.} Write $\hat\pi_t$ for the observed profile frequencies, so the plug-in break-even solves
-$\sum_t\hat\pi_tg_t(q)=0$. Each $g_t$ is a polynomial, and $\Delta=\sum_t\pi_tg_t$ is nondecreasing with a simple root $q^*$ and $\Delta'(q^*)>0$ by
-assumption, so $\Delta<0$ before $q^*$ and $\Delta>0$ after it. Since $\hat\pi\to\pi$ almost surely and the profile set is finite,
-$\sum_t\hat\pi_tg_t\to\Delta$ uniformly on $[\tfrac12,1]$ and the smallest root $\hat q^*$ converges to $q^*$ almost surely. By the implicit function
-theorem $\hat q^*=\phi(\hat\pi)$ near $\pi$ with $\partial\phi/\partial\pi_t=-g_t(q^*)/\Delta'(q^*)$; the multinomial central limit theorem and the
-delta method \citep{vandervaart1998} give a normal limit with variance $[\sum_t\pi_tg_t^2-(\sum_t\pi_tg_t)^2]/\Delta'(q^*)^2$, which is
-$\mathrm{Var}\,g_T(q^*)/(\mathbb{E}\,g_T'(q^*))^2$ because $\Delta(q^*)=0$. The bootstrap statement is the delta method for the bootstrap applied to the
+\emph{Proposition~\ref{M-prop:plugin}.} Write $\hat\mu_r$ for the observed profile frequencies, so the plug-in break-even solves
+$\sum_r\hat\mu_rg_r(q)=0$. Each $g_r$ is a polynomial, and $\Delta=\sum_r\mu_rg_r$ is nondecreasing with a simple root $q^*$ and $\Delta'(q^*)>0$ by
+assumption, so $\Delta<0$ before $q^*$ and $\Delta>0$ after it. Since $\hat\mu\to\mu$ almost surely and the profile set is finite,
+$\sum_r\hat\mu_rg_r\to\Delta$ uniformly on $[\tfrac12,1]$ and the smallest root $\hat q^*$ converges to $q^*$ almost surely. By the implicit function
+theorem $\hat q^*=\phi(\hat\mu)$ near $\mu$ with $\partial\phi/\partial\mu_r=-g_r(q^*)/\Delta'(q^*)$; the multinomial central limit theorem and the
+delta method \citep{vandervaart1998} give a normal limit with variance $[\sum_r\mu_rg_r^2-(\sum_r\mu_rg_r)^2]/\Delta'(q^*)^2$, which is
+$\mathrm{Var}\,g_R(q^*)/(\mathbb{E}\,g_R'(q^*))^2$ because $\Delta(q^*)=0$. The bootstrap statement is the delta method for the bootstrap applied to the
 same smooth map. Resampling clusters instead of problems, as in the main results, accounts for within-cluster dependence that this i.i.d. statement
-ignores. When all wrong answers differ, $g_{(1)}=A/3$ and $g_{(2)}=-B/3$ and the variance reduces to $\pi_2(\pi_1+\pi_2)/(\pi_1^{3}h'(q^*)^{2})$ with
+ignores. When all wrong answers differ, $g_{(1)}=A/3$ and $g_{(2)}=-B/3$ and the variance reduces to $\mu_2(\mu_1+\mu_2)/(\mu_1^{3}h'(q^*)^{2})$ with
 $h=A/B$, $h'=(A'B-AB')/B^2$, $A'=4q+1$, $B'=4q-5$, which the tests confirm numerically.
 
-\emph{Proposition~\ref{M-prop:robust}.} Let $c$ be the correct candidate and $w_1,w_2$ the wrong ones ($k=1$); let $X_1,X_2$ indicate that $c$ beats $w_1,w_2$
-(each with probability $q$) and $Y$ that $w_1$ beats $w_2$ (probability $\tfrac12$). Copeland selects $c$ with probability $1$ if $X_1=X_2=1$, with
+\emph{Proposition~\ref{M-prop:robust}.} Let $h$ be the correct candidate and $w_1,w_2$ the wrong ones ($k=1$); let $X_1,X_2$ indicate that $h$ beats $w_1,w_2$
+(each with probability $q$) and $Y$ that $w_1$ beats $w_2$ (probability $\tfrac12$). Copeland selects $h$ with probability $1$ if $X_1=X_2=1$, with
 probability $\tfrac13$ in the three-way ties $(X_1,X_2,Y)\in\{(1,0,1),(0,1,0)\}$, and never otherwise, so $a_1=t+\tfrac13(a+b)$ with $t=\Pr(X_1=X_2=1)$,
 $a=\Pr(1,0,1)$, $b=\Pr(0,1,0)$. The Fr\'echet--Hoeffding bounds \citep{nelsen2006} give $\max(0,2q-1)\le t\le q$, and $a,b\ge0$ with $a+b\le2(q-t)$, so
 $2q-1\le a_1\le(2q+t)/3\le q$. The lower end is attained by $X_1+X_2\le1$ except with probability $t=2q-1$, together with $Y=0$ when $(X_1,X_2)=(1,0)$ and $Y=1$ when
-$(0,1)$ (then $\Pr(Y=1)=\Pr(X_1=X_2=1,Y=1)+1-q$ can be set to $\tfrac12$); the upper end by $X_1=X_2$. For $k=2$ let $c_1,c_2$ be the correct candidates, $w$ the wrong one,
-$X_i$ the event that $c_i$ beats $w$ and $Z$ that $c_1$ beats $c_2$. A correct candidate is selected with probability $1$ if $X_1=X_2=1$ or $(X_1,X_2,Z)\in\{(1,0,1),(0,1,0)\}$,
+$(0,1)$ (then $\Pr(Y=1)=\Pr(X_1=X_2=1,Y=1)+1-q$ can be set to $\tfrac12$); the upper end by $X_1=X_2$. For $k=2$ let $h_1,h_2$ be the correct candidates, $w$ the wrong one,
+$X_i$ the event that $h_i$ beats $w$ and $Z$ that $h_1$ beats $h_2$. A correct candidate is selected with probability $1$ if $X_1=X_2=1$ or $(X_1,X_2,Z)\in\{(1,0,1),(0,1,0)\}$,
 with probability $\tfrac23$ in the ties $(1,0,0),(0,1,1)$, and never if $X_1=X_2=0$; hence $a_2=2q-t-\tfrac13(u_1+u_2)$ with $u_1=\Pr(1,0,0)$, $u_2=\Pr(0,1,1)$ and
 $u_i\le q-t$. So $a_2\le2q-t\le1$ and $a_2\ge(4q-t)/3\ge q$; the lower end is attained by $X_1=X_2$, the upper end by $t=2q-1$, $Z=1$ when $(X_1,X_2)=(1,0)$ and $Z=0$ when
 $(0,1)$. We also enumerated the vertices of the coupling polytope in exact rational arithmetic (\texttt{tests/test\_judge\_profiles.py}), which gives the same extremes. With these
-bounds the worst-case gap is $\Delta_{\min}(q)=\pi_{1d}(2q-\tfrac43)+\pi_{1c}(2q-1)+\pi_2(q-1)$, increasing in $q$ with root $q_{\mathrm{rob}}$, and the best-case gap
-$\Delta_{\max}(q)=\pi_{1d}(q-\tfrac13)+\pi_{1c}q\ge0$.
+bounds the worst-case gap is $\Delta_{\min}(q)=\mu_{1d}(2q-\tfrac43)+\mu_{1c}(2q-1)+\mu_2(q-1)$, increasing in $q$ with root $q_{\mathrm{rob}}$, and the best-case gap
+$\Delta_{\max}(q)=\mu_{1d}(q-\tfrac13)+\mu_{1c}q\ge0$.
 
-For Beta-distributed difficulty $r_F=(\alpha+1)/(\beta+1)$, since $\mathbb{E}[p^a(1-p)^b]=B(\alpha+a,\beta+b)/B(\alpha,\beta)$ gives $m_1=\alpha\beta(\beta+1)/D$ and
-$m_2=\alpha(\alpha+1)\beta/D$ with $D=(\alpha+\beta)(\alpha+\beta+1)(\alpha+\beta+2)$; Table~\ref{tab:mixture} lists the resulting break-even.
+For Beta-distributed difficulty $r_F=(\alpha+1)/(\beta+1)$, since $\mathbb{E}[p^a(1-p)^b]=B(\alpha+a,\beta+b)/B(\alpha,\beta)$ gives $M_1=\alpha\beta(\beta+1)/D$ and
+$M_2=\alpha(\alpha+1)\beta/D$ with $D=(\alpha+\beta)(\alpha+\beta+1)(\alpha+\beta+2)$; Table~\ref{tab:mixture} lists the resulting break-even.
 
 \begin{table}[htbp]
 \centering
@@ -453,7 +453,7 @@ MMLU-Pro and 72 for homogeneous GPQA. Pairs within a problem are clustered.
 The wrong-answer attractor parameter is estimated as the square root of
 wrong-pair agreement; 400 problem-level bootstrap resamples give an
 interval for this parameter alone. The table plugs $\hat p$ and
-$\hat\rho$ into the binary model. The resulting range does not incorporate
+$\hat s$ into the binary model. The resulting range does not incorporate
 uncertainty in $p$, judge accuracy, score calibration or model mismatch.
 It is not a confidence interval for a deployment decision.
 
@@ -470,17 +470,17 @@ the actual selector, or every selector using these outputs, must lose.
 \centering
 \caption{Descriptive soft scores and binary-model sensitivity, not an
 empirical threshold test. $\bar W_c$: correct-directed mixed-pair weight;
-$\hat\rho$: square root of wrong-pair agreement, with 95\% bootstrap
-interval. $q^*_0$ and $q^*_{\hat\rho}$ are binary-model thresholds; the
-bracketed range propagates only the $\rho$ interval. $^\ddagger$: fewer
-than 30 wrong pairs, so the full $\rho\in[0,1]$ range is used. H denotes
+$\hat s$: square root of wrong-pair agreement (a second estimator of $s$), with 95\% bootstrap
+interval. $q^*_0$ and $q^*_{\hat s}$ are binary-model thresholds; the
+bracketed range propagates only the $s$ interval. $^\ddagger$: fewer
+than 30 wrong pairs, so the full $s\in[0,1]$ range is used. H denotes
 heterogeneous generation.}
 \label{tab:threshold-emp-gen}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrrr}
 \toprule
-Track & $N$ & $\hat p$ & Wrong pairs & $\hat\rho$ [95\% CI] & Mixed pairs & $\bar W_c$ & $q^*_0$ & $q^*_{\hat\rho}$ \\
+Track & $N$ & $\hat p$ & Wrong pairs & $\hat s$ [95\% CI] & Mixed pairs & $\bar W_c$ & $q^*_0$ & $q^*_{\hat s}$ \\
 \midrule
 \ThresholdEmpGenRows
 \bottomrule
@@ -652,14 +652,14 @@ no correct class gives the last term. Normalizing gives $\pi_i$.
 Lemma~\ref{lem:posterior} was also checked against exhaustive enumeration of all labelings of the candidates in
 $\{\text{correct},\text{distractor},\text{unique}\}^N$ for $N\le7$ and several $(p,s)$ (\texttt{scripts/bayes\_gate.py}).
 
-\begin{proof}[Proof of the odds formula in Theorem~\ref{M-thm:bayes-gate}]
+\begin{proof}[Proof of the odds formula in Proposition~\ref{M-thm:bayes-gate}]
 Let the two largest classes have sizes $m_1\ge m_2\ge2$ and let the other classes be $u$ singletons. By Lemma~\ref{lem:posterior},
 $L_1=p^{m_1}(1-p)^{N-m_1}s^{m_2}(1-s)^u$ and $L_2=p^{m_2}(1-p)^{N-m_2}s^{m_1}(1-s)^u$, hence
 $\pi_1/\pi_2=L_1/L_2=\bigl(p/((1-p)s)\bigr)^{m_1-m_2}=\lambda^{m_1-m_2}$.
 The gate compares iff $q\pi_2>(1-q)\pi_1$, that is $\pi_1/\pi_2<q/(1-q)$, that is $(m_1-m_2)\log\lambda<\log(q/(1-q))$.
 \end{proof}
 
-\begin{proof}[Proof of the gain formula in Theorem~\ref{M-thm:bayes-gate}]
+\begin{proof}[Proof of the gain formula in Proposition~\ref{M-thm:bayes-gate}]
 Compare classes $1$ and $2$ (posteriors $\pi_1\ge\pi_2\ge\pi_x$ for the others). If class $x$ is correct and neither $1$ nor $2$ is,
 the judge answers by a fair coin; so with $M=\max_{x\ge3}\pi_x$ the joint probabilities of the outcome ``$1$ wins'' and the
 correct class are $\pi_1q$, $\pi_2(1-q)$ and $\pi_x/2$, and of the outcome ``$2$ wins'' are $\pi_1(1-q)$, $\pi_2q$ and $\pi_x/2$.
@@ -689,7 +689,7 @@ Table~\ref{tab:bayes-gate} compares the Bayes gate with the margin-gated duels.
 \begin{table}[htbp]
 \centering
 \caption{Exact accuracy (\%) and expected judge comparisons per problem (in parentheses) at $N=5$. $G_t$: margin-gated duel;
-Bayes gate: Theorem~\ref{M-thm:bayes-gate} with $c=0$.}
+Bayes gate: Proposition~\ref{M-thm:bayes-gate} with $c=0$.}
 \label{tab:bayes-gate}
 \small
 \begin{tabular}{rrrrrrrr}
@@ -701,7 +701,7 @@ $p$ & $s$ & $q$ & Plurality & $G_0$ & $G_1$ & $G_\infty$ & Bayes gate \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:bayes-thr} gives the margin threshold of Theorem~\ref{M-thm:bayes-gate} at the collision rates measured on the stored runs.
+Table~\ref{tab:bayes-thr} gives the margin threshold of Proposition~\ref{M-thm:bayes-gate} at the collision rates measured on the stored runs.
 
 \begin{table}[htbp]
 \centering
@@ -960,7 +960,7 @@ Within each track, the number of correct candidates per problem is overdispersed
 track's accuracy (Monte Carlo test: $p\RobHomOverP$ in homogeneous and $p\RobHetOverP$ in heterogeneous pools, the smallest attainable value). The method-of-moments intra-class correlation is
 $\hat\tau=\RobHomRho$ (95\% interval $[\RobHomRhoLo,\RobHomRhoHi]$) for $N=\RobHomN$ and $\RobHetRho$
 ($[\RobHetRhoLo,\RobHetRhoHi]$) for $N=\RobHetN$, which corresponds to about \RobHomNeff{} and \RobHetNeff{} effective independent
-votes through $N/(1+(N-1)\hat\tau)$. This is the problem-difficulty dispersion that Theorem~\ref{M-thm:mixture} models, not a
+votes through $N/(1+(N-1)\hat\tau)$. This is the problem-difficulty dispersion that Corollary~\ref{M-thm:mixture} models, not a
 violation of independence given each problem's difficulty; it is one reason the single-$p$ threshold of
 Theorem~\ref{M-thm:threshold} overstates the break-even on these pools (Propositions~\ref{M-prop:dist-free} and \ref{M-prop:profile}).
 
