@@ -1,5 +1,10 @@
 # OR-Select release notes
 
+## Cleanup (2026-12-06)
+
+- Removed the unused figure `Figure_4_Accuracy`, three stale v1.1.0 release records (`docs/release_*`; history
+  stays in git), an unused bibliography entry and unused code in three scripts.
+
 ## Decision-analytic reformulation (2026-12-06)
 
 - New problem-formulation section: answer selection as a Bayesian decision with a costly pairwise evaluator.

@@ -19,7 +19,6 @@ Checks
 from __future__ import annotations
 
 import argparse
-import ast
 import functools
 import json
 import math
@@ -643,7 +642,7 @@ def main() -> None:
     prim_keys, prim_p = [], []
     for het in (False, True):
         pool = [r for r in recs if r["het"] == het]
-        for key, title, field in comps:
+        for key, _, field in comps:
             out = paired(pool, field, "sc", a.boot, a.margin, rng)
             res["paired"][f"{'het' if het else 'hom'}|{key}"] = out
             if key in ("hyb", "cop") and out.get("n"):

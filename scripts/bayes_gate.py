@@ -154,7 +154,7 @@ def sequential(n: int, p: float, s: float, q: float, c: float, rmax: int = 9):
             if len(classes) == 1:
                 acc += pr * (classes[0][0] == "C")
                 continue
-            pis, pnone = posteriors(sizes, p, s)
+            pis, _ = posteriors(sizes, p, s)
             for i, wi in _firsts(pis):
                 rest = [j for j in range(len(classes)) if j != i]
                 for j, wj in _firsts([pis[r] for r in rest]):

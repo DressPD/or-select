@@ -65,8 +65,11 @@ is a judgement for the supervisor.
   disagreements and decision-theoretic use of language-model judges.
 - Bibliographic data for the DOI-bearing additions were checked against
   Crossref. Keisler, Vilkkumaa et al. and Smith and Winkler were also checked.
-  Sah and Stiglitz (journal data) and Raiffa and Schlaifer (book) were not
-  checked against Crossref.
+  Sah and Stiglitz (American Economic Review 76(4), 716-727, 1986) was checked
+  against the RePEc/IDEAS and EconPapers records and the NBER working paper
+  (no DOI found; Crossref returned nothing for it). Raiffa and Schlaifer (Boston,
+  Division of Research, Graduate School of Business Administration, Harvard
+  University, 1961) was checked against several library catalogue records.
 - **Reading status (2026-12-06).** Read in full or in the relevant parts: Ulu and
   Smith 2009 (also confirms McCardle's adopt, reject or gather-information model
   with thresholds) and the working-paper version of Sah and Stiglitz (abstract and
@@ -80,4 +83,27 @@ is a judgement for the supervisor.
   (publisher pages block automated access; the Blackwell copy sat behind a bot
   check). Read these with library access before submission.
 - "Not found" means not found by these searches, not proven absent. No
-  systematic database review (Scopus, Web of Science) was run.
+  systematic database review (Scopus, Web of Science) was run: only web search
+  was available. A second web sweep for break-even or threshold analyses of a
+  pairwise judge against voting again found no analytic precedent.
+
+## Close neighbours found in the second sweep (abstracts only, not cited yet)
+
+- Ji et al., arXiv:2608.25937 (Aug 2026), "Candidate supply and answer selection
+  shape the value of LLM judging in multi-agent systems": empirical replay of
+  fixed candidate pools; reports that combining answer frequency with the judge's
+  evaluation raises accuracy. Closest to our audit design and to the "update the
+  vote with the judge" idea. No analytic condition or accuracy model in the abstract.
+  **Cite it before submission** (the reference limit of Information Fusion is
+  already reached, so a swap is needed).
+- Hua et al., arXiv:2610.18583 (Oct 2026), pairwise-guided logit adjustment: adds
+  pairwise comparisons between sampled reasoning paths to voting. No external judge.
+- Liu et al., arXiv:2501.13007, PairJudge RM: knockout-tournament selection that
+  beats majority voting empirically.
+- Caragiannis, Procaccia and Shah (already cited as `caragiannis2016noisy`):
+  plurality versus pairwise-consistent rules under noisy rankings.
+
+## Not doable by this assessment
+
+Library-access reading, a Scopus or Web of Science search, an expert read of
+Propositions 5.2 to 5.4 and the choice of venue.

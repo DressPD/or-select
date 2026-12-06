@@ -81,12 +81,11 @@ def main() -> None:
             for r in json.loads((OUT / fname).read_text())["results"]
             if "error" not in r and r.get("judge_version") == "short-answer"
         ]
-        n_cand = k_cand = oracle = or_k = sc_k = 0
+        n_cand = oracle = or_k = sc_k = 0
         floor_sum = 0.0
         for r in rows:
             flags = [bool(grade(c["text"], r["ground_truth"])) for c in r["candidates"]]
             n_cand += len(flags)
-            k_cand += sum(flags)
             floor_sum += sum(flags) / len(flags)
             oracle += any(flags)
             or_k += bool(r["or_select"]["correct"])
