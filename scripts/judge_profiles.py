@@ -70,8 +70,32 @@ def canonical(prof) -> tuple[list, list]:
 
 
 @lru_cache(maxsize=None)
+def _cop_poly(n: int, k: int) -> tuple[int, tuple[float, ...]]:
+    """Copeland's correct-selection probability given k correct of n candidates, as a polynomial in q: the pair
+    (m, coef) with sum_a coef[a] q^a (1-q)^(m-a), where m = k(n-k) is the number of mixed pairs and a counts those won by the
+    correct candidate. Same-class pairs are fair coins and contribute 1/2 each. One enumeration serves every q."""
+    eps = tuple([1] * k + [0] * (n - k))
+    pairs = list(itertools.combinations(range(n), 2))
+    m = k * (n - k)
+    coef = [0.0] * (m + 1)
+    fair = [eps[i] == eps[j] for i, j in pairs]
+    weight_fair = 0.5 ** sum(fair)
+    for outcome in itertools.product((0, 1), repeat=len(pairs)):  # 1: the first candidate of the pair wins
+        wins, a = [0] * n, 0
+        for (i, j), same, o in zip(pairs, fair, outcome):
+            winner = i if o else j
+            wins[winner] += 1
+            if not same and eps[winner]:
+                a += 1
+        best = max(wins)
+        winners = [i for i in range(n) if wins[i] == best]
+        coef[a] += weight_fair * sum(eps[i] for i in winners) / len(winners)
+    return m, tuple(coef)
+
+
 def _cop_k(n: int, k: int, q: float) -> float:
-    return copeland_correct_prob(tuple([1] * k + [0] * (n - k)), q)
+    m, coef = _cop_poly(n, k)
+    return sum(c * q**a * (1 - q) ** (m - a) for a, c in enumerate(coef))
 
 
 def gap(prof, q: float) -> float:

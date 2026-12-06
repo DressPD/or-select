@@ -67,7 +67,8 @@ tests/        unittest suite
 | `fetch_*_sample.py` | Build `data/*.jsonl` (GSM8K sample is committed; GPQA is fetched locally) |
 | `create_results_macros.py`, `analyze_selection.py`, `ablation_weights_offline.py`, `baselines_extra_offline.py` | Offline analyses that write the manuscript's `*_data.tex` |
 | `judge_threshold_theory.py`, `judge_threshold_general.py`, `judge_threshold_extensions.py`, `judge_threshold_empirical.py` | Binary threshold theory and separate empirical soft-score/collision diagnostics |
-| `stat_robustness.py`, `judge_profiles.py` | Paired intervals, power, Holm, answer-profile break-even, judge-dependence bounds (writes `Robust_data.tex`) |
+| `stat_robustness.py`, `judge_profiles.py` | Paired intervals, power, Holm, answer-profile break-even (three and six candidates), judge-dependence bounds (writes `Robust_data.tex`) |
+| `sequential_cost.py` | Exact dynamic program for buying comparisons at a fee (writes `Sequential_data.tex`) |
 | `create_manuscript_tables.py`, `rewardbench_bias_check.py` | Worked example; RewardBench length diagnostic |
 | `ablation_consistency.py`, `ablation_permutation.py`, `compare_baselines.py` | Pilot-run ablations and baseline comparison on `outputs/runs/` |
 
@@ -97,6 +98,7 @@ python3 scripts/judge_threshold_general.py
 python3 scripts/judge_threshold_extensions.py
 python3 scripts/judge_threshold_empirical.py
 python3 scripts/stat_robustness.py   # intervals, power, Holm, heterogeneity, plug-in break-even
+python3 scripts/sequential_cost.py   # optimal sequential buying of comparisons at a fee
 python3 scripts/create_manuscript_tables.py
 ```
 

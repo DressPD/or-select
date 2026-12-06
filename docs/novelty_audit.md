@@ -70,7 +70,16 @@ is a judgement for the supervisor.
   (no DOI found; Crossref returned nothing for it). Raiffa and Schlaifer (Boston,
   Division of Research, Graduate School of Business Administration, Harvard
   University, 1961) was checked against several library catalogue records.
-- **Reading status (2026-12-06).** Read in full or in the relevant parts: Ulu and
+- **Reading status, update (2026-12-06, OpenAlex and publisher abstracts).** Abstracts were read for McCardle
+  (thresholds for adopt, reject or gather information), Howard (value of information with consequences), Pauker and
+  Kassirer (testing and test-treatment thresholds), Clemen and Winkler (dependence limits the value of information,
+  including its limit below perfect information), Keisler (simulated portfolios), Smith and Winkler (optimizer's
+  curse), Blackwell (comparison of experiments; for dichotomies reduces to errors of the first and second kind),
+  Vilkkumaa et al. (Bayesian modelling; analytic results on which projects to re-evaluate) and, second-hand,
+  Nitzan and Paroush (optimal rule is a weighted majority with log-odds weights, for known competences). The wording
+  of the paper matches all of these; the Vilkkumaa sentence was corrected. Full texts remain unread for the
+  paywalled ones.
+- **Earlier reading status.** Read in full or in the relevant parts: Ulu and
   Smith 2009 (also confirms McCardle's adopt, reject or gather-information model
   with thresholds) and the working-paper version of Sah and Stiglitz (abstract and
   introduction: error-prone decision makers accept or reject projects; hierarchy

@@ -1,5 +1,12 @@
 # OR-Select release notes
 
+## Revision preparation (2026-12-06)
+
+- Break-even from answer profiles now also for the six-candidate heterogeneous pools (0.626); the judge's binary mixed-pair
+  accuracy there (52.6%) is below it. `judge_profiles` evaluates Copeland accuracy as an exact polynomial in q.
+- Exact dynamic program for buying comparisons at a fee (`scripts/sequential_cost.py`, tests, supplement section).
+- Close neighbours cited; tests for the corrected gate statement and the break-even interval.
+
 ## Cleanup (2026-12-06)
 
 - Removed the unused figure `Figure_4_Accuracy`, three stale v1.1.0 release records (`docs/release_*`; history
