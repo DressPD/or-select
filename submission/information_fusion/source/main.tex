@@ -46,6 +46,7 @@
 \input{Headroom_data.tex}
 \input{Strong_data.tex}
 \input{Robust_data.tex}
+\input{Sequential_data.tex}
 
 \begin{document}
 
@@ -63,7 +64,7 @@
             country={Germany}}
 
 \begin{abstract}
-Systems built on language models often sample several answers and must return one: they can take the most frequent answer at no cost or pay for a pairwise judge that is itself unreliable. We formulate this as a Bayesian decision with a costly imperfect evaluator. In the stated models, classical value of information then implies that vote-first selection is the Bayes rule when comparisons are free, that a posterior-odds gate decides when one costly comparison is worth buying, and that verdicts used to update the vote cannot lower accuracy, whereas verdicts that replace it can. For the common tournament rule that does so, we derive the judge accuracy needed to match voting (80.35\% at 80\% candidate accuracy for three candidates), extend it to dependent candidates and repeated wrong answers, and bound the effect of dependent judge errors: it is \RobQProf{} on stored answer pools and at most \RobQWorst{}. We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over voting (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}) and a loss in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss with \HybHetCallShare\% of the judge comparisons but adds no detectable accuracy. The findings concern the tested judge, not stronger judges.
+Systems built on language models often sample several answers and must return one: they can take the most frequent answer at no cost or pay for a pairwise judge that is itself unreliable. We formulate this as a Bayesian decision with a costly imperfect evaluator. In the stated models, classical value of information then implies that vote-first selection is the Bayes rule when comparisons are free, that a posterior-odds gate decides when one costly comparison is worth buying, and that verdicts used to update the vote cannot lower accuracy, whereas verdicts that replace it can. For the common tournament rule that does so, we derive the judge accuracy needed to match voting (80.35\% at 80\% candidate accuracy for three candidates), extend it to dependent candidates and repeated wrong answers, and bound the effect of dependent judge errors: it is \RobQProf{} on stored three-candidate pools, at most \RobQWorst{} if judge errors are dependent, and \RobQProfHet{} on six-candidate pools, above the judge's measured accuracy. We audit one free-tier judge, scoring \RBOverallAcc\% on RewardBench, on six benchmarks of \TotalProblems{} problems. Paired exact tests find no homogeneous-pool advantage over voting (\HomogPooledB{} versus \HomogPooledC{} discordant problems of \HomogPooledN{}) and a loss in heterogeneous pools (\HeteroPooledB{} versus \HeteroPooledC{} of \HeteroPooledN{}, \HeteroPooledP). Vote-first selection removes that loss with \HybHetCallShare\% of the judge comparisons but adds no detectable accuracy. The findings concern the tested judge, not stronger judges.
 \end{abstract}
 
 \begin{keyword}
@@ -149,7 +150,7 @@ adopting an uncertain technology \citep{mccardle1985,ulu2009}. Error-prone evalu
 compared across organizational rules \citep{sah1986}; imperfect experts are optimally combined by log-odds weights
 \citep{nitzan1982}; and dependence among sources limits their joint value
 \citep{clemen1985}. The value of information in portfolios selected on uncertain value estimates has been studied by simulation
-\citep{keisler2004} and analytically for normally distributed values and estimates \citep{vilkkumaa2014}; picking the
+\citep{keisler2004} and analytically for choosing which projects to re-evaluate \citep{vilkkumaa2014}; picking the
 alternative with the best noisy estimate overstates its value \citep{smith2006}. We use these results and do not
 claim them. Section~\ref{sec:problem} states how answer selection maps onto them and where it differs.
 
@@ -241,9 +242,10 @@ With $C_\delta$ the number of comparisons, the problem is
 \max_\delta\; U(\delta)=\Pr(d_\delta=\theta)-c\,\mathbb{E}[C_\delta].
 \label{eq:objective}
 \end{equation}
-Three versions are solved here: free comparisons ($c=0$, Proposition~\ref{thm:hybrid}); at most one comparison of two
-classes at any $c$ (Proposition~\ref{thm:bayes-gate}); and repeated comparisons of two classes, numerically, by dynamic
-programming (Online Supplement). The optimal sequential choice among all pairs at $c>0$ is not solved. Voting buys nothing, so in these terms judging
+Four versions are solved here: free comparisons ($c=0$, Proposition~\ref{thm:hybrid}); at most one comparison of two
+classes at any $c$ (Proposition~\ref{thm:bayes-gate}); repeated comparisons of two classes, numerically; and every pair at
+any fee when all answers differ, numerically. The sequential choice among all pairs at $c>0$ is solved numerically, by dynamic programming over the comparison
+histories, when all answers differ and $N\le5$ (Online Supplement Section~\ref{S-sec:seq-fee}). Voting buys nothing, so in these terms judging
 everywhere beats voting if and only if $\Delta>c\binom N2$, and vote-first beats voting if and only if its accuracy gain exceeds
 $c\,\mathbb{E}[C_\delta]$: every break-even accuracy below rises with the fee, and none is a price statement until $f/V$ is fixed.
 
@@ -611,7 +613,11 @@ and $q\ge\tfrac12$: it has no break-even threshold.
 \end{proposition}
 
 The proposition solves~\eqref{eq:objective} at $c=0$. When an answer repeats, buying nothing is optimal for every $c\ge0$;
-when all answers differ and $c>0$, buying fewer comparisons, or none, may be better, and that case is not solved here.
+when all answers differ and $c>0$, buying fewer comparisons, or none, may be better. The dynamic program of the Online
+Supplement shows that, for $p\in\{0.3,0.5,0.7\}$ and $q\in\{0.7,0.8,0.9\}$ at $c=0.01$, the optimum buys $N-1$ pairs (two of
+three for $N=3$, three of six for $N=4$) and beats vote-first at every positive fee below the point where it buys nothing, for
+example by \SeqGainThree{} points at $N=3$, $p=0.5$, $q=0.8$ and $c=0.02$ and by \SeqGainFour{} points at $N=4$ and $c=0.05$; at
+$p=0.5$ and $q=0.8$ vote-first falls below plain voting once $c$ exceeds \SeqCHThree{}, \SeqCHFour{} and \SeqCHFive{} for $N=3,4,5$.
 
 This is the value-of-information principle of Section~\ref{sec:problem}: with a repeated answer the state is known
 and a comparison is worthless. The proof (Online Supplement) is the corresponding Bayes argument: when all answers differ, the
@@ -1024,7 +1030,10 @@ $[\RobQProfZLo,\RobQProfZHi]$), against \RobQstarEmp{} if wrong answers never re
 \RobQstarSingle{} from pooled accuracy alone. If judge errors may be arbitrarily dependent, a gain is guaranteed only above \RobQWorst{}
 ($[\RobQWorstLo,\RobQWorstHi]$, Proposition~\ref{prop:robust}). The free judge's binary accuracy on the \RobMixPairs{} mixed pairs of all homogeneous tracks with
 stored judgments is \RobMixQ\% ($[\RobMixQLo,\RobMixQHi]$; \MixPooledQ\% on the AIME 2025 and MMLU-Pro subset used above), at the independent break-even and below the worst case, which is why the null
-result is what the model predicts.
+result is what the model predicts. In the six-candidate heterogeneous pools the break-even is \RobQProfHet{}
+($[\RobQProfHetLo,\RobQProfHetHi]$, independent comparisons) and the judge's binary accuracy on the \RobMixPairsHet{} mixed pairs of
+\RobMixProblemsHet{} problems is \RobMixQHet\% ($[\RobMixQHetLo,\RobMixQHetHi]$), below it, so the model also predicts the loss
+observed there. The worst case over dependent judge errors is proved for three candidates only.
 
 \begin{table}[htbp]
 \centering
@@ -1186,9 +1195,8 @@ is not controlled, and a debiasing comparison on this pool is left open. Small d
 not randomly sampled, and mixed-pair measurements are sparse on several
 tracks. Candidate-order voting ties can favor particular generators in the
 round-robin pool. The reported results describe the generation, extraction
-and retry protocols of Section~\ref{sec:experiments}. The break-even evidence is for the homogeneous three-candidate pools, with
-wide intervals; the loss of the composite selector in heterogeneous pools is not predicted by the binary model, which has no
-cost term and no analysis of six-candidate profiles. The theory assumes
+and retry protocols of Section~\ref{sec:experiments}. The homogeneous break-even interval is wide; in heterogeneous pools the binary model predicts the sign of the loss but not its
+size, because the composite selector adds a cost term and soft scores. The theory assumes
 conditionally independent comparisons with one judge accuracy; the thresholds hold for any dependence between candidates and any pattern of wrong answers (Propositions~\ref{prop:dist-free}
 and \ref{prop:profile}), and for dependent judge errors through the worst-case bound of Proposition~\ref{prop:robust}
 ($N=3$), while vote-first optimality (Proposition~\ref{thm:hybrid}) needs exchangeable and the gate (Proposition~\ref{thm:bayes-gate})

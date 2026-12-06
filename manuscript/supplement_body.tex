@@ -340,6 +340,60 @@ $\bar p$ & $\kappa=1$ & $\kappa=2$ & $\kappa=5$ & $\kappa=20$ & $p\equiv\bar p$ 
 \end{tabular}
 \end{table}
 
+\section{Buying comparisons at a fee}
+\label{sec:seq-fee}
+
+This section solves the decision problem of Section~\ref{M-sec:problem} when all $N$ answers differ, so that at most one candidate is
+correct and a judge can help (with a repeated answer, buying nothing is optimal at every fee). Candidates are independently correct
+with probability $p$; a comparison of two candidates names the lone correct one with probability $q$ when it is one of them and is a
+fair coin otherwise; each pair can be bought once. A history $h$ records, for each pair, whether it was bought and who won. With
+$w_i(h)$ the probability that candidate $i$ is the lone correct one and the outcomes $h$ occur, $w_\emptyset(h)$ the same for
+``no candidate correct'' and $Z(h)=\sum_iw_i(h)+w_\emptyset(h)$, the value of a history satisfies
+\[
+V(h)=\max\Bigl\{\max_iw_i(h),\;-c\,Z(h)+\max_{e\ \text{unbought}}\sum_{o}V(h,e,o)\Bigr\},
+\]
+where the first term stops and returns the best candidate and the second buys pair $e$ at fee $c$ (in units of the value of a correct
+answer). No normalisation is needed, and $V(\emptyset)$ is the all-answers-differ part of the optimal expected value. The recursion
+runs over $3^{\binom N2}$ histories (59{,}049 for $N=5$). The code is \texttt{scripts/sequential\_cost.py}; its tests check that
+at $c=0$ it reproduces the closed form of the vote-first proposition exactly, that a large fee buys nothing, that it dominates voting
+and vote-first at every fee, and that value and comparisons are nonincreasing in the fee.
+
+\begin{table}[htbp]
+\centering
+\caption{Expected value in points (accuracy minus fee times comparisons) of voting, vote-first (all pairs when all answers differ)
+and the optimal sequential policy, and expected comparisons per problem, at $p=\SeqP$, $q=\SeqQ$ and fee $c$ in units of the value of
+a correct answer.}
+\label{tab:seq-fee}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$N$ & $c$ & Vote & Vote-first & Optimal & Calls (opt.) & Calls (v.-first) \\
+\midrule
+\SeqRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Fee above which vote-first is worse than plain voting, and above which buying nothing is optimal ($p=\SeqP$, $q=\SeqQ$).}
+\label{tab:seq-thr}
+\small
+\begin{tabular}{rrr}
+\toprule
+$N$ & Vote-first $=$ vote & Buy nothing \\
+\midrule
+\SeqThrRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three facts follow. At $c=0$ the optimum equals vote-first, as proved. At every positive fee below the last column of
+Table~\ref{tab:seq-thr} the optimum is strictly better than both alternatives, because it buys only comparisons that can change the
+decision: $N-1$ of the pairs for $N=3,4$ over the grid $p\in\{0.3,0.5,0.7\}$, $q\in\{0.7,0.8,0.9\}$ at $c=0.01$ (observed, not proved) and
+about five of ten for $N=5$ at $p=0.5$, $q=0.8$, adaptively. And the fee at
+which vote-first stops paying falls with $N$, because it judges every pair.
+
 \section{Additional selectors}
 \label{sec:baselines}
 

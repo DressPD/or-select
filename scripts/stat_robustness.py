@@ -342,15 +342,17 @@ PROFILE_NAMES = {
 }
 
 
-def profile_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict:
-    """Break-even from the observed answer profiles of the N=3 pools (any wrong-answer pattern, any dependence between
-    candidates), under independent comparisons and under the worst case over every dependence between judge errors."""
-    rows = [r for r in rows if r["N"] == 3]
+def profile_breakeven(rows: list[dict], boot: int, rng: random.Random, n_cand: int = 3) -> dict:
+    """Break-even from the observed answer profiles of the pools with n_cand candidates (any wrong-answer pattern, any
+    dependence between candidates), under independent comparisons and, for n_cand = 3 only, under the worst case over every
+    dependence between judge errors (the Frechet bounds are proved for three candidates)."""
+    rows = [r for r in rows if r["N"] == n_cand]
     if not rows:
         return {}
     counts = Counter(r["prof"] for r in rows)
     q_ind = jp.break_even(counts)
-    q_rob = jp.break_even(counts, jp.robust_gap_min)
+    worst = n_cand == 3
+    q_rob = jp.break_even(counts, jp.robust_gap_min) if worst else None
     se = jp.z_se(counts, q_ind)
     groups: dict[str, Counter] = defaultdict(Counter)
     for r in rows:
@@ -362,7 +364,8 @@ def profile_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict:
         for g in rng.choices(gl, k=len(gl)):
             tot.update(g)
         qi.append(jp.break_even(tot))
-        qr.append(jp.break_even(tot, jp.robust_gap_min))
+        if worst:
+            qr.append(jp.break_even(tot, jp.robust_gap_min))
     # binary accuracy of the stored judge on mixed pairs (credit 1 when it prefers the correct candidate, 1/2 on a tie)
     jrows = [r for r in rows if r["mx_pairs"] > 0]
     mg: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
@@ -383,8 +386,9 @@ def profile_breakeven(rows: list[dict], boot: int, rng: random.Random) -> dict:
         "q_independent": q_ind, "q_independent_boot_ci95": list(pct_ci(qi, 0.025, 0.975)),
         "q_independent_se_z": se,
         "q_independent_z_ci95": ([max(0.5, q_ind - 1.96 * se), min(1.0, q_ind + 1.96 * se)] if se == se else None),
-        "q_worst_case": q_rob, "q_worst_case_boot_ci95": list(pct_ci(qr, 0.025, 0.975)),
     }
+    if worst:
+        out.update({"q_worst_case": q_rob, "q_worst_case_boot_ci95": list(pct_ci(qr, 0.025, 0.975))})
     if qhat is not None:
         out.update({"mixed_pair_accuracy": qhat, "mixed_pair_accuracy_ci95": list(pct_ci(qb, 0.025, 0.975)),
                     "mixed_pairs": int(sum(g[1] for g in ml)), "mixed_pair_problems": len(jrows)})
@@ -589,6 +593,16 @@ def write_macros(res: dict, dest: Path, margin: float) -> None:
         for who, d in (res.get("paid_judges") or {}).items():
             L += [f"\\def\\RobPred{who}{{{d['predicted_gain_pp']:+.1f}}}", f"\\def\\RobObs{who}{{{d['observed_gain_pp']:+.1f}}}",
                   f"\\def\\RobSoft{who}{{{d['q_soft']:.2f}}}", f"\\def\\RobPredN{who}{{{d['problems']}}}"]
+        ph = res.get("profile_breakeven_het") or {}
+        if ph:
+            hc, hz = ph["q_independent_boot_ci95"], ph["q_independent_z_ci95"] or [float("nan")] * 2
+            L += [f"\\def\\RobQProfHet{{{ph['q_independent']:.3f}}}", f"\\def\\RobQProfHetLo{{{hc[0]:.3f}}}",
+                  f"\\def\\RobQProfHetHi{{{hc[1]:.3f}}}", f"\\def\\RobHetProfN{{{ph['n']}}}"]
+            if "mixed_pair_accuracy" in ph:
+                hm, hmc = ph["mixed_pair_accuracy"], ph["mixed_pair_accuracy_ci95"]
+                L += [f"\\def\\RobMixQHet{{{100 * hm:.1f}}}", f"\\def\\RobMixQHetLo{{{100 * hmc[0]:.1f}}}",
+                      f"\\def\\RobMixQHetHi{{{100 * hmc[1]:.1f}}}", f"\\def\\RobMixPairsHet{{{ph['mixed_pairs']}}}",
+                      f"\\def\\RobMixProblemsHet{{{ph['mixed_pair_problems']}}}"]
         rows_p = []
         for key, name in PROFILE_NAMES.items():
             c = pb["counts"].get(str(key), 0)
@@ -713,6 +727,10 @@ def main() -> None:
     print("\n== 8b. profile break-even (any wrong-answer pattern) and worst case over judge-error dependence")
     pb = profile_breakeven(hom, a.boot // 5, rng)
     res["profile_breakeven"] = pb
+    het = [r for r in recs if r["het"]]
+    print("\n== 8c. profile break-even of the six-candidate heterogeneous pools (independent comparisons)")
+    res["profile_breakeven_het"] = profile_breakeven(het, a.boot // 5, random.Random(a.seed + 1), n_cand=6)  # own stream: earlier numbers keep their draws
+    print({k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in res["profile_breakeven_het"].items() if k_ != "counts"})
     res["paid_judges"] = paid_judge_prediction(hom, a.outputs, ROOT / "manuscript")
     print("paid judges (prediction on the problems each judged):", res["paid_judges"])
     print({k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in pb.items()})
