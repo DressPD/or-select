@@ -724,9 +724,9 @@ posterior formula and the dominance claims were also checked by exhaustive enume
 Online Supplement Table~\ref{S-tab:bayes-thr} gives the threshold~\eqref{eq:margin-threshold} for the collision rates measured on the stored runs
 ($\hat p\approx0.83$, $\hat s\approx0.5$): a judge of accuracy $0.9$ should still act only on exact ties, and one of accuracy
 $0.95$ on margins of one vote. This explains why ties are the decisive cases and why their rarity limits the gain of any judge
-short of near perfection. Sampling error in the estimated $p$ and $s$ costs little: at $q=0.95$ the 95th percentile of the
+short of near perfection. In the homogeneous pools, sampling error in the estimated $p$ and $s$ costs little: at $q=0.95$ the 95th percentile of the
 accuracy lost over bootstrap resamples is \GeHomPnfNineFive{} points against a gain of \GeHomGainNineFive{}. Overstating the judge is the
-costly error: by $0.05$ at $q=0.9$ it loses \GeOverQNine{} points, more than the gate gains
+costly error: at the homogeneous point estimates, overstating $q=0.9$ by $0.05$ loses \GeOverQNine{} points, more than the gate gains
 (Online Supplement Section~\ref{S-sec:gate-est}), so $q$ should be estimated conservatively.
 
 The sequential version, with repeated independent comparisons at a cost $c$ each, is solved exactly by dynamic programming in
@@ -1039,8 +1039,8 @@ result is what the model predicts. In the six-candidate heterogeneous pools the 
 ($[\RobQProfHetLo,\RobQProfHetHi]$, independent comparisons) and the judge's binary accuracy on the \RobMixPairsHet{} mixed pairs of
 \RobMixProblemsHet{} problems is \RobMixQHet\% ($[\RobMixQHetLo,\RobMixQHetHi]$), below it, so the model also predicts the loss
 observed there. The worst case over every dependence between judge errors, by linear programming (Online Supplement
-Section~\ref{S-sec:dep-n}), is \DepHetWorst{} ($[\DepHetWorstLo,\DepHetWorstHi]$) for six candidates, so the guarantee without
-independence is far weaker than for three.
+Section~\ref{S-sec:dep-n}), is \DepHetWorst{} ($[\DepHetWorstLo,\DepHetWorstHi]$) for six candidates, so on these pools the guarantee without
+independence is far weaker than for three candidates.
 
 \begin{table}[htbp]
 \centering

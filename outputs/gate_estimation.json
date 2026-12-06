@@ -61,6 +61,26 @@
     "max_regret_pp": 0.129084991028372,
     "share_below_plurality": 0.0
    }
+  },
+  "margin_one_profile": [
+   2,
+   1
+  ],
+  "margin_one_exact_odds": 17.70247933884297,
+  "margin_one_formula_odds": 9.27272727272727,
+  "acts_at_margin_one": {
+   "0.8": {
+    "point": false,
+    "share_of_resamples": 0.0
+   },
+   "0.9": {
+    "point": false,
+    "share_of_resamples": 0.015
+   },
+   "0.95": {
+    "point": true,
+    "share_of_resamples": 0.545
+   }
   }
  },
  "Het": {
@@ -124,6 +144,27 @@
     "p95_regret_pp": 0.026726027854939716,
     "max_regret_pp": 0.026726027854939716,
     "share_below_plurality": 0.0
+   }
+  },
+  "margin_one_profile": [
+   3,
+   2,
+   1
+  ],
+  "margin_one_exact_odds": 13.594594594594597,
+  "margin_one_formula_odds": 13.5945945945946,
+  "acts_at_margin_one": {
+   "0.8": {
+    "point": false,
+    "share_of_resamples": 0.0
+   },
+   "0.9": {
+    "point": false,
+    "share_of_resamples": 0.026
+   },
+   "0.95": {
+    "point": true,
+    "share_of_resamples": 0.89
    }
   }
  },

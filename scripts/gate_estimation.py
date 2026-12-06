@@ -2,7 +2,9 @@
 
 The gate needs the candidate accuracy p, the collision share s and the judge accuracy q. This script
   (1) estimates p and s from the stored pools as the paper does (judged problems, unextractable answers excluded), with a problem-cluster bootstrap;
-  (2) propagates the sampling error to the gate's margin threshold  log(q/(1-q)) / log(p / ((1-p) s));
+  (2) propagates the sampling error to the gate's decision at a vote margin of one, from the exact posterior of the most common
+      margin-one answer profile ((2,1) for three candidates, (3,2,1) for six); the closed-form threshold
+      log(q/(1-q)) / log(p / ((1-p) s)) needs two classes of size >= 2 and is reported only for the six-candidate profile;
   (3) measures the accuracy lost when the gate uses estimated parameters although the pool follows the model with the point
       estimates (regret), exactly, by enumerating the model with the true law and the gate's decisions with the assumed one.
 
@@ -120,7 +122,15 @@ def main() -> None:
         info["lambda_ci95"] = pct([lam(*d) for d in draws], 0.025, 0.975)
         info["threshold_by_q"] = {}
         info["regret_by_q"] = {}
+        info["margin_one_profile"] = probe = (2, 1) if n == 3 else (3, 2, 1)
+        pis0, _ = bg.posteriors(probe, clamp(p_hat), clamp(s_hat))
+        info["margin_one_exact_odds"], info["margin_one_formula_odds"] = pis0[0] / pis0[1], lam(p_hat, s_hat) ** (probe[0] - probe[1])
+        info["acts_at_margin_one"] = {}
         for q in qs:
+            def acts(pa, sa, q=q):
+                pi, _ = bg.posteriors(probe, clamp(pa), clamp(sa))
+                return q * pi[1] - (1 - q) * pi[0] > 0
+            info["acts_at_margin_one"][q] = {"point": acts(p_hat, s_hat), "share_of_resamples": sum(acts(*d) for d in draws) / len(draws)}
             thr = [bg.margin_threshold(clamp(d[0]), clamp(d[1]), q) for d in draws]
             base = gate_accuracy(n, p_hat, s_hat, q, p_hat, s_hat, q)
             plural = cm.evaluate(n, p_hat, s_hat, q, None)[0]
@@ -132,13 +142,17 @@ def main() -> None:
                                       "share_below_plurality": below_plurality}
         out[tag] = info
         print(tag, json.dumps(info, indent=1, default=str)[:1800])
-        macros += [f"\\def\\Ge{tag}N{{{len(rows)}}}", f"\\def\\Ge{tag}P{{{p_hat:.2f}}}", f"\\def\\Ge{tag}S{{{s_hat:.2f}}}",
+        macros += [f"\\def\\Ge{tag}Odds{{{info['margin_one_exact_odds']:.1f}}}", f"\\def\\Ge{tag}Lambda{{{info['margin_one_formula_odds']:.1f}}}",
+                   f"\\def\\Ge{tag}N{{{len(rows)}}}", f"\\def\\Ge{tag}P{{{p_hat:.2f}}}", f"\\def\\Ge{tag}S{{{s_hat:.2f}}}",
                    f"\\def\\Ge{tag}PLo{{{info['p_ci95'][0]:.2f}}}", f"\\def\\Ge{tag}PHi{{{info['p_ci95'][1]:.2f}}}",
                    f"\\def\\Ge{tag}SLo{{{info['s_ci95'][0]:.2f}}}", f"\\def\\Ge{tag}SHi{{{info['s_ci95'][1]:.2f}}}"]
         for q, tq in ((0.9, "Nine"), (0.95, "NineFive")):
             r = info["regret_by_q"][q]
-            t = info["threshold_by_q"][q]
-            macros += [f"\\def\\Ge{tag}Thr{tq}{{{t['point']:.2f}}}", f"\\def\\Ge{tag}Thr{tq}Lo{{{t['ci95'][0]:.2f}}}", f"\\def\\Ge{tag}Thr{tq}Hi{{{t['ci95'][1]:.2f}}}"]
+            a = info["acts_at_margin_one"][q]
+            macros += [f"\\def\\Ge{tag}Acts{tq}{{{100 * a['share_of_resamples']:.0f}}}", f"\\def\\Ge{tag}ActsPoint{tq}{{{'yes' if a['point'] else 'no'}}}"]
+            if n == 6:  # the closed form is valid for the profile (3,2,1) only
+                t = info["threshold_by_q"][q]
+                macros += [f"\\def\\Ge{tag}Thr{tq}{{{t['point']:.2f}}}", f"\\def\\Ge{tag}Thr{tq}Lo{{{t['ci95'][0]:.2f}}}", f"\\def\\Ge{tag}Thr{tq}Hi{{{t['ci95'][1]:.2f}}}"]
             macros += [f"\\def\\Ge{tag}Gain{tq}{{{r['gate_gain_over_plurality_pp']:.2f}}}", f"\\def\\Ge{tag}Mean{tq}{{{r['mean_regret_pp']:.3f}}}",
                        f"\\def\\Ge{tag}Pnf{tq}{{{r['p95_regret_pp']:.3f}}}", f"\\def\\Ge{tag}Below{tq}{{{100 * r['share_below_plurality']:.1f}}}"]
     # regret from a misjudged parameter, N = 3 at the homogeneous point estimate, one parameter at a time
