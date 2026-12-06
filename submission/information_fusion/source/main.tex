@@ -46,6 +46,7 @@
 \input{Headroom_data.tex}
 \input{Strong_data.tex}
 \input{Robust_data.tex}
+\input{Sequential_data.tex}
 
 \begin{document}
 
@@ -613,9 +614,10 @@ and $q\ge\tfrac12$: it has no break-even threshold.
 
 The proposition solves~\eqref{eq:objective} at $c=0$. When an answer repeats, buying nothing is optimal for every $c\ge0$;
 when all answers differ and $c>0$, buying fewer comparisons, or none, may be better. The dynamic program of the Online
-Supplement shows that the optimum buys fewer pairs (two of three for $N=3$, three of six for $N=4$) and beats vote-first at
-every positive fee, for example by $1.0$ point at $N=3$, $p=0.5$, $q=0.8$ and $c=0.02$ and by $4.7$ points at $N=4$ and
-$c=0.05$; vote-first falls below plain voting once $c$ exceeds $0.09$, $0.05$ and $0.04$ for $N=3,4,5$.
+Supplement shows that, for $p\in\{0.3,0.5,0.7\}$ and $q\in\{0.7,0.8,0.9\}$ at $c=0.01$, the optimum buys $N-1$ pairs (two of
+three for $N=3$, three of six for $N=4$) and beats vote-first at every positive fee below the point where it buys nothing, for
+example by \SeqGainThree{} points at $N=3$, $p=0.5$, $q=0.8$ and $c=0.02$ and by \SeqGainFour{} points at $N=4$ and $c=0.05$; at
+$p=0.5$ and $q=0.8$ vote-first falls below plain voting once $c$ exceeds \SeqCHThree{}, \SeqCHFour{} and \SeqCHFive{} for $N=3,4,5$.
 
 This is the value-of-information principle of Section~\ref{sec:problem}: with a repeated answer the state is known
 and a comparison is worthless. The proof (Online Supplement) is the corresponding Bayes argument: when all answers differ, the

@@ -1,4 +1,6 @@
 """The polynomial form of Copeland's accuracy and the break-even for pools of more than three candidates."""
+import itertools
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -30,6 +32,42 @@ class PolynomialTests(unittest.TestCase):
         self.assertLess(q, 1.0)
         self.assertAlmostEqual(jp.mean_gap(counts, q), 0.0, places=7)
         self.assertLess(jp.mean_gap(counts, q - 0.01), 0.0)
+
+
+def brute_force_gap(answers, q, correct="C"):
+    """Copeland minus plurality accuracy for one answer vector, computed from the answers only (no profile, no labels):
+    a pair is mixed when exactly one of its answers is the correct one; every other pair is a fair coin."""
+    n = len(answers)
+    pairs = list(itertools.combinations(range(n), 2))
+    cop = 0.0
+    for outcome in itertools.product((0, 1), repeat=len(pairs)):
+        prob, wins = 1.0, [0] * n
+        for (i, j), o in zip(pairs, outcome):
+            ci, cj = answers[i] == correct, answers[j] == correct
+            p_first = (q if ci else 1 - q) if ci != cj else 0.5
+            prob *= p_first if o else 1 - p_first
+            wins[i if o else j] += 1
+        winners = [i for i in range(n) if wins[i] == max(wins)]
+        cop += prob * sum(answers[i] == correct for i in winners) / len(winners)
+    classes = {a: answers.count(a) for a in set(answers)}
+    leaders = [a for a, k in classes.items() if k == max(classes.values())]
+    return cop - (1 / len(leaders) if correct in leaders else 0.0)
+
+
+class ProfileClaimTests(unittest.TestCase):
+    def test_gap_is_an_average_of_a_function_of_the_profile_under_any_dependence(self):
+        # Proposition (any wrong-answer pattern): Delta = E g_R(q) for every joint law of the answers. Strongly dependent random
+        # laws over all 4^4 answer vectors; the profile-level value must equal the answer-level brute force, vector by vector.
+        rng = random.Random(11)
+        for q in (0.55, 0.7, 0.9):
+            weights = {v: rng.random() ** 4 for v in itertools.product("Cabd", repeat=4)}
+            total = sum(weights.values())
+            direct = sum(w / total * brute_force_gap(v, q) for v, w in weights.items())
+            via_profiles = 0.0
+            for v, w in weights.items():
+                eps = [a == "C" for a in v]
+                via_profiles += w / total * jp.gap(jp.profile(list(v), eps), q)
+            self.assertAlmostEqual(direct, via_profiles, places=10)
 
 
 if __name__ == "__main__":

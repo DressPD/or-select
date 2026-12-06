@@ -110,10 +110,25 @@ def main() -> None:
         c_stop = stop_fee(n, p, q)
         out["thresholds"].append({"N": n, "fee_rule_h_equals_vote": c_h, "fee_buy_nothing": c_stop})
         thr.append(f"{n} & {c_h:.4f} & {c_stop:.4f} \\\\")
+    def at(n: int, c: float) -> dict:
+        return next(r for r in out["rows"] if r["N"] == n and abs(r["c"] - c) < 1e-12)
+
+    gain3 = 100 * (at(3, 0.02)["optimal"] - at(3, 0.02)["rule_h"])
+    gain4 = 100 * (at(4, 0.05)["optimal"] - at(4, 0.05)["rule_h"])
+    # pairs bought per all-answers-differ problem, at fee 0.01, over a grid: N-1 for N = 3 and 4
+    out["grid_pairs_bought"] = []
+    for n in (3, 4):
+        for pg in (0.3, 0.5, 0.7):
+            for qg in (0.7, 0.8, 0.9):
+                p_distinct = (1 - pg) ** n + n * pg * (1 - pg) ** (n - 1)
+                out["grid_pairs_bought"].append({"N": n, "p": pg, "q": qg, "pairs": solve(n, pg, qg, 0.01)[1] / p_distinct})
+    thresholds = {w: out["thresholds"][i]["fee_rule_h_equals_vote"] for i, w in enumerate(("Three", "Four", "Five"))}
+    macros = [f"\\def\\SeqP{{{p}}}", f"\\def\\SeqQ{{{q}}}", f"\\def\\SeqGainThree{{{gain3:.1f}}}", f"\\def\\SeqGainFour{{{gain4:.1f}}}"]
+    macros += [f"\\def\\SeqCH{w}{{{v:.2f}}}" for w, v in thresholds.items()]
+    macros += [f"\\def\\SeqRows{{{chr(10).join(rows)}}}", f"\\def\\SeqThrRows{{{chr(10).join(thr)}}}"]
     dest = ROOT / "outputs" / "sequential_cost.json"
     dest.write_text(json.dumps(out, indent=1))
-    (ROOT / "manuscript" / "Sequential_data.tex").write_text(
-        f"\\def\\SeqP{{{p}}}\n\\def\\SeqQ{{{q}}}\n\\def\\SeqRows{{{chr(10).join(rows)}}}\n\\def\\SeqThrRows{{{chr(10).join(thr)}}}\n")
+    (ROOT / "manuscript" / "Sequential_data.tex").write_text("\n".join(macros) + "\n")
     print("wrote", dest, "and manuscript/Sequential_data.tex")
     for r in out["rows"]:
         print({k: (round(v, 5) if isinstance(v, float) else v) for k, v in r.items()})

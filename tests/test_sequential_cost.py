@@ -38,6 +38,15 @@ class SequentialCostTests(unittest.TestCase):
                 self.assertLessEqual(calls, previous_calls + 1e-12)
             previous_value, previous_calls = value, calls
 
+    def test_the_optimum_buys_n_minus_one_pairs_for_three_and_four_candidates(self):
+        # observed over this grid at fee 0.01; a regression test of the statement made in the paper, not a theorem
+        for n in (3, 4):
+            for p in (0.3, 0.5, 0.7):
+                for q in (0.7, 0.8, 0.9):
+                    p_distinct = (1 - p) ** n + n * p * (1 - p) ** (n - 1)
+                    _, calls = sc.solve(n, p, q, 0.01)
+                    self.assertAlmostEqual(calls / p_distinct, n - 1, places=9)
+
     def test_rule_h_equals_voting_at_the_reported_fee(self):
         n, p, q = 3, 0.5, 0.8
         gain = n * p * (1 - p) ** (n - 1) * jp._cop_k(n, 1, q) - p * (1 - p) ** (n - 1)
