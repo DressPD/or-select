@@ -67,8 +67,17 @@ is a judgement for the supervisor.
   Crossref. Keisler, Vilkkumaa et al. and Smith and Winkler were also checked.
   Sah and Stiglitz (journal data) and Raiffa and Schlaifer (book) were not
   checked against Crossref.
-- **Full texts of the added references were not read.** Claims about them rest
-  on abstracts, search summaries and standard knowledge. Read them before
-  submission.
+- **Reading status (2026-12-06).** Read in full or in the relevant parts: Ulu and
+  Smith 2009 (also confirms McCardle's adopt, reject or gather-information model
+  with thresholds) and the working-paper version of Sah and Stiglitz (abstract and
+  introduction: error-prone decision makers accept or reject projects; hierarchy
+  versus polyarchy aggregation). Read second-hand only: Keisler 2004, Vilkkumaa et
+  al. 2014 and Smith and Winkler 2006, through a student report that cites them
+  (value of information in portfolio selection studied mainly by simulation, with
+  analytic results for normal values and estimates; post-decision disappointment).
+  Abstract level only: Pauker and Kassirer, Clemen and Winkler, Blackwell. Not
+  read: Nitzan and Paroush, Howard, Raiffa and Schlaifer, McCardle in the original
+  (publisher pages block automated access; the Blackwell copy sat behind a bot
+  check). Read these with library access before submission.
 - "Not found" means not found by these searches, not proven absent. No
   systematic database review (Scopus, Web of Science) was run.

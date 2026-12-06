@@ -103,7 +103,7 @@ cited there only; the main-text bibliography had 48 references.
 Sah and Stiglitz 1986, Nitzan and Paroush 1982, Clemen and Winkler 1985, Ulu and Smith 2009 and FrugalGPT; removed
 peripheral fusion and judge references, then added Keisler 2004, Vilkkumaa et al. 2014 and Smith and Winkler 2006
 in place of three more. The main-text bibliography has 50. DOIs of Blackwell, Howard, Pauker and Kassirer,
-McCardle, Nitzan and Paroush, Clemen and Winkler and Ulu and Smith checked against Crossref; full texts not read.
+McCardle, Nitzan and Paroush, Clemen and Winkler and Ulu and Smith checked against Crossref; full texts partly read; see `novelty_audit.md` for which.
 
 Theory-upgrade additions (supplement only, so the main-text count stays at 48): Nelsen (2006, *An Introduction to Copulas*, Springer,
 DOI 10.1007/0-387-28678-0) for the Fréchet–Hoeffding bounds, and van der Vaart (1998, *Asymptotic Statistics*, Cambridge University Press,
