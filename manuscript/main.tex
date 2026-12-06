@@ -154,33 +154,33 @@ alternative with the best noisy estimate overstates its value \citep{smith2006}.
 claim them. Section~\ref{sec:problem} states how answer selection maps onto them and where it differs.
 
 \paragraph{Answer selection and judges}
-Universal self-consistency \citep{chen2023usc}, PAIRS \citep{liu2024pairs}
-and LLM-Blender \citep{jiang2023llmblender} replace or supplement voting
+Universal self-consistency \citep{chen2023usc} and LLM-Blender \citep{jiang2023llmblender} replace or supplement voting
 with model evaluations. Verifier-based selection uses trained reward models
 \citep{cobbe2021gsm8k,lightman2023letsverify}; our selector is training-free.
 Preference-graph ensembling and denoising also have recovery guarantees
 and response-selection applications \citep{hu2024pged}; graph aggregation
 itself is therefore established prior work.
-Positional bias affects judges \citep{zheng2023judging,wang2023notfair},
+Positional bias affects judges \citep{zheng2023judging},
 as does self-preference \citep{panickssery2024selfpref}.
 We average input orders \citep{tang2024permutation}. Errors can be shared
 \citep{kim2025correlated}; benchmark judge scores need
 not predict within-prompt selection quality \citep{landesberg2026bestofn}.
 Judges have also been benchmarked as test-time-scaling selectors
-\citep{zhou2025jetts}. Our setting differs in
+\citep{zhou2025jetts}, and answer frequency and judge scores have been combined on fixed candidate pools
+\citep{ji2026}. Closest in design, a verification call gated on disagreement among the samples improves on voting, with a
+likelihood-ratio condition for when a call pays \citep{agrawal2026}; it is the empirical counterpart of vote-first selection
+and of our gate, and we add the optimality statement and the break-even for verdicts that replace the vote. Any policy that
+returns one candidate's answer is capped by one minus the rate at which every candidate is wrong \citep{chen2026cofailure},
+the oracle headroom of Section~\ref{sec:headroom}. Our setting differs in
 analyzing complete finite tournaments against plurality voting and in
 auditing the resulting selectors against ground truth.
 
-Two peer-reviewed studies frame our design. Best-of-$N$ selection
-against an imperfect proxy is vulnerable to reward hacking, and regularized
-and stochastic variants have been compared on alignment benchmarks
-\citep{ichihara2025bon}; our judge is such a proxy, which is why we score the
-selected answer against ground truth instead of against the judge. A
+A
 systematic comparison of nine debiasing strategies for pairwise judges finds
 style bias far larger than position bias in its benchmarks
 \citep{soumik2026judging}; our order-averaging controls only position, so
 style effects remain untested here (Section~\ref{sec:future}).
-These findings motivate paired correctness evaluation.
+Because a judge is an imperfect proxy, we score selected answers against ground truth, which motivates paired correctness evaluation.
 
 \paragraph{Ranking and voting}
 The Kemeny--Young rule \citep{kemeny1959mathematics,young1978kemeny}
@@ -243,7 +243,9 @@ With $C_\delta$ the number of comparisons, the problem is
 \end{equation}
 Three versions are solved here: free comparisons ($c=0$, Proposition~\ref{thm:hybrid}); at most one comparison of two
 classes at any $c$ (Proposition~\ref{thm:bayes-gate}); and repeated comparisons of two classes, numerically, by dynamic
-programming (Online Supplement). The optimal sequential choice among all pairs at $c>0$ is not solved.
+programming (Online Supplement). The optimal sequential choice among all pairs at $c>0$ is not solved. Voting buys nothing, so in these terms judging
+everywhere beats voting if and only if $\Delta>c\binom N2$, and vote-first beats voting if and only if its accuracy gain exceeds
+$c\,\mathbb{E}[C_\delta]$: every break-even accuracy below rises with the fee, and none is a price statement until $f/V$ is fixed.
 
 \paragraph{Value of information}
 Without comparisons the best accuracy is $\max_j\pi_j$. An experiment with outcome $o$ is worth
@@ -280,8 +282,8 @@ this model; ``specific'' marks a calculation we did not find in the literature w
 \toprule
 Result & Closest established result & Status \\
 \midrule
-Vote-first is Bayes-optimal (Prop.~\ref{thm:hybrid}) & value of information is zero once the state is known \citep{raiffa1961,howard1966} & application \\
-Posterior-odds gate (Prop.~\ref{thm:bayes-gate}) & value of a binary test, test thresholds, log-odds weights \citep{pauker1980,nitzan1982} & application \\
+Vote-first is Bayes-optimal (Prop.~\ref{thm:hybrid}) & value of information is zero once the state is known \citep{raiffa1961,howard1966}; disagreement-gated verification, empirical \citep{agrawal2026} & application \\
+Posterior-odds gate (Prop.~\ref{thm:bayes-gate}) & value of a binary test, test thresholds, log-odds weights \citep{pauker1980,nitzan1982}; likelihood-ratio condition for a verification call \citep{agrawal2026} & application \\
 Copeland versus vote break-even (Thm.~\ref{thm:threshold}, Cor.~\ref{thm:mixture}) & screening by fallible evaluators \citep{sah1986}; voting versus judging \citep{komiyama2025bestofinf} & specific \\
 Any candidate dependence and wrong-answer pattern (Props.~\ref{prop:dist-free}, \ref{prop:profile}) & law of total probability applied to Thm.~\ref{thm:threshold} & extension \\
 Plug-in estimate (Prop.~\ref{prop:plugin}) & estimating-equation asymptotics \citep{vandervaart1998} & application \\
@@ -1184,7 +1186,9 @@ is not controlled, and a debiasing comparison on this pool is left open. Small d
 not randomly sampled, and mixed-pair measurements are sparse on several
 tracks. Candidate-order voting ties can favor particular generators in the
 round-robin pool. The reported results describe the generation, extraction
-and retry protocols of Section~\ref{sec:experiments}. The theory assumes
+and retry protocols of Section~\ref{sec:experiments}. The break-even evidence is for the homogeneous three-candidate pools, with
+wide intervals; the loss of the composite selector in heterogeneous pools is not predicted by the binary model, which has no
+cost term and no analysis of six-candidate profiles. The theory assumes
 conditionally independent comparisons with one judge accuracy; the thresholds hold for any dependence between candidates and any pattern of wrong answers (Propositions~\ref{prop:dist-free}
 and \ref{prop:profile}), and for dependent judge errors through the worst-case bound of Proposition~\ref{prop:robust}
 ($N=3$), while vote-first optimality (Proposition~\ref{thm:hybrid}) needs exchangeable and the gate (Proposition~\ref{thm:bayes-gate})

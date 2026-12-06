@@ -94,8 +94,7 @@ is a judgement for the supervisor.
   fixed candidate pools; reports that combining answer frequency with the judge's
   evaluation raises accuracy. Closest to our audit design and to the "update the
   vote with the judge" idea. No analytic condition or accuracy model in the abstract.
-  **Cite it before submission** (the reference limit of Information Fusion is
-  already reached, so a swap is needed).
+  Now cited in the paper; two references were dropped to make room.
 - Hua et al., arXiv:2610.18583 (Oct 2026), pairwise-guided logit adjustment: adds
   pairwise comparisons between sampled reasoning paths to voting. No external judge.
 - Liu et al., arXiv:2501.13007, PairJudge RM: knockout-tournament selection that
@@ -103,7 +102,57 @@ is a judgement for the supervisor.
 - Caragiannis, Procaccia and Shah (already cited as `caragiannis2016noisy`):
   plurality versus pairwise-consistent rules under noisy rankings.
 
+## Third sweep: OpenAlex (2026-12-06)
+
+OpenAlex (open index, publications since 2018) was queried with five search
+strings; the first eight hits of each were screened by title and, for the
+relevant ones, the abstract. It is not Scopus or Web of Science, but it is
+reproducible and free. Query strings and total hits:
+
+| Query | Hits |
+|---|---|
+| LLM judge pairwise comparison versus majority voting answer selection accuracy | 2560 |
+| value of information imperfect evaluator language model answer selection cost of verification | 23904 |
+| Copeland aggregation noisy pairwise comparisons plurality accuracy comparison | 27 |
+| imperfect evaluator project selection value of information screening uncertain projects | 9276 |
+| self-consistency tie-breaking judge only when votes disagree | 4136 |
+
+Relevant results (abstracts read, full texts not):
+
+- **Agrawal et al., arXiv:2611.38395, "Verification Beats Voting, If the Verifier Is
+  Stronger".** A zero-cost disagreement gate, then one verification call, then a
+  deterministic acceptance rule; compares with self-consistency and universal
+  self-consistency. Read verbatim (first third of the text): the call is made only
+  when the samples disagree, "verification has nothing to arbitrate" otherwise, and a
+  verification call is preferred when the likelihood ratio exceeds the ratio of the
+  vote's odds, the same comparison of evidence as our gate. This is the practical
+  analogue of vote-first selection, and the gate condition is established. **Vote-first
+  judging as a design is not new; the optimality statement and the accuracy conditions
+  are what we add.** Now cited and discussed in the paper.
+- **Chen, arXiv:2606.27288, "When Does Combining Language Models Help? A
+  Co-Failure Ceiling".** Any policy returning one member's answer has accuracy at
+  most one minus the all-wrong rate; pairwise error correlation cannot identify it.
+  Read verbatim: Proposition 1 states accuracy at most one minus the all-wrong rate
+  for any policy whose output is almost surely one member's answer. Matches our oracle
+  headroom. Now cited in the paper.
+- **Zhang et al., arXiv:2608.18795, "Decomposing Wrong-Consensus Agreement in LLM
+  Self-Consistency".** Wrong answers agree as strongly as right ones; supports our
+  repeated-wrong-answer parameter. Cite or mention.
+- **Bhope et al., arXiv:2602.03007, VOILA.** Value-of-information selection of input
+  fidelity for visual question answering. Shows value-of-information framing is already
+  used for language-model cost control; not about answer selection.
+- **Wang et al., ACM 2026, Order-Balanced Pairwise Judge Aggregation.** Same
+  forward and reverse order averaging as our pipeline; order-flip rates.
+- **Guan and Du, arXiv:2611.08640, Aspect-wise Pairwise Tournaments.** Tournament
+  selection; empirical.
+
+**Effect on the novelty verdict.** The "specific" rows (break-even for verdicts
+that replace the vote; dependence bounds) found no analytic precedent in any of the
+three sweeps. The vote-first design itself has an empirical precedent, which the
+paper must acknowledge. The reference limit of Information Fusion means two or three
+swaps are needed.
+
 ## Not doable by this assessment
 
-Library-access reading, a Scopus or Web of Science search, an expert read of
-Propositions 5.2 to 5.4 and the choice of venue.
+Library-access reading, a Scopus or Web of Science search (needs institutional
+API keys), an expert read of Propositions 5.2 to 5.4 and the choice of venue.
