@@ -22,10 +22,10 @@
 ]
 % theory row
 \node[th] (m)  at (0,0)     {\textbf{Model}\\ $k$ of $N$ correct,\\ judge right w.p.\ $q$};
-\node[th] (t1) at (3.35,0)  {\textbf{Theorem 4.1}\\ $\Delta(p,q)$, $q^*(p)$\\ ($N=3$)};
-\node[th] (t2) at (6.7,0)   {\textbf{Data break-even}\\ $\mathrm{E}\,g_T(q)\ge0$\\ {\scriptsize Props 4.1--4.4}};
-\node[th] (t3) at (10.05,0) {\textbf{Theorem 4.3}\\ vote first, judge\\ only on ties};
-\node[th] (t4) at (13.4,0)  {\textbf{Theorem 4.4}\\ posterior-odds gate\\ (colliding answers)};
+\node[th] (t1) at (3.35,0)  {\textbf{Theorem 5.1}\\ $\Delta(p,q)$, $q^*(p)$\\ ($N=3$)};
+\node[th] (t2) at (6.7,0)   {\textbf{Data break-even}\\ $\mathrm{E}\,g_R(q)\ge0$\\ {\scriptsize Props 5.1--5.4}};
+\node[th] (t3) at (10.05,0) {\textbf{Prop. 5.5}\\ vote first, judge\\ only on ties};
+\node[th] (t4) at (13.4,0)  {\textbf{Prop. 5.6}\\ posterior-odds gate\\ (colliding answers)};
 \draw[flow] (m) -- (t1); \draw[flow] (t1) -- (t2); \draw[flow] (t2) -- (t3); \draw[flow] (t3) -- (t4);
 \node[tag,text=orblue,anchor=south west] at ($(m.north west)+(0,0.12)$) {THEORY \hfill Section 4};
 % audit row

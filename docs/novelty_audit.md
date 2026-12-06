@@ -1,0 +1,83 @@
+# Novelty audit (2026-12-06)
+
+Question: which results are new, once answer selection is stated as a decision
+with a costly, imperfect evaluator?
+
+## Mapping to the investment problem
+
+| Investment under uncertainty | Answer selection |
+|---|---|
+| Projects | Answer classes (candidates grouped by final answer) |
+| Success probability after a free screen | Posterior given the answer partition |
+| Imperfect evaluator with a fee | Pairwise judge with accuracy `q`, price per comparison |
+| Commit to a project | Return an answer |
+
+Differences: at most one class is correct (exclusive states); the evaluator is
+relative, not absolute; the free signal is formed by the alternatives
+themselves; common practice aggregates verdicts by a tournament that discards
+the prior.
+
+## Result by result
+
+| Result (manuscript) | Closest established result | Assessment |
+|---|---|---|
+| Prop. 5.5, vote-first is Bayes-optimal | Zero value of information once the state is known (Raiffa and Schlaifer 1961; Howard 1966) | **Not new in principle.** Application |
+| Prop. 5.6, posterior-odds gate | Value of a binary test; test thresholds (Pauker and Kassirer 1980); log-odds weights (Nitzan and Paroush 1982) | **Not new in principle.** Only the prior odds `lambda^(m1-m2)` come from the collision model |
+| Thm. 5.1 and Cor. 5.1, Copeland versus vote break-even | Screening by fallible evaluators (Sah and Stiglitz 1986); voting versus judging (Komiyama et al. 2025) | **Not found** in the search. Elementary calculation |
+| Props. 5.1 and 5.2 | Law of total probability | Elementary extension |
+| Prop. 5.3, plug-in estimate | Estimating-equation asymptotics (van der Vaart 1998) | Standard method |
+| Prop. 5.4, dependent judge errors | Fréchet bounds (Nelsen 2006); dependent sources (Clemen and Winkler 1985) | Application |
+| Stored-run audit | Judges as selectors (JETTS) | New data, one free-tier judge |
+
+## Verdict
+
+No result is a deep new theorem. The defensible contribution is: the
+decision-analytic formulation of the selection step, explicit break-even
+conditions for the widely used verdicts-replace-vote rule, and a paired audit.
+Whether that is enough for an operations research or decision analysis outlet
+is a judgement for the supervisor.
+
+## Search log (2026-12-06, general web search)
+
+| Query | Kept |
+|---|---|
+| McCardle 1985 "Information acquisition and the adoption of new technology" | McCardle 1985 |
+| Ulu Smith 2009 "Uncertainty, information acquisition, and technology adoption" | Ulu and Smith 2009 |
+| Sah Stiglitz 1986 architecture of economic systems, screening projects | Sah and Stiglitz 1986 |
+| Clemen Winkler 1985 value of information from dependent sources | Clemen and Winkler 1985 |
+| Nitzan Paroush 1982 optimal decision rules, dichotomous choice | Nitzan and Paroush 1982 |
+| Smith Winkler 2006 optimizer's curse | Smith and Winkler 2006 |
+| Howard 1966 information value theory | Howard 1966 |
+| Blackwell 1953 equivalent comparisons of experiments | Blackwell 1953 |
+| Pauker Kassirer 1980 threshold approach | Pauker and Kassirer 1980 |
+| value of imperfect information project selection screening imperfect evaluator, portfolio | Keisler 2004; Vilkkumaa et al. 2014 |
+| Ladha 1992 Condorcet jury theorem, correlated votes | not cited (dependence covered by Clemen and Winkler) |
+| FrugalGPT cost and performance | not cited (reference limit) |
+| value of information, LLM judge calls, answer selection, when to verify | no direct precedent found |
+| majority vote then arbiter on disagreement, break-even | clinical double reading only; no formal break-even found |
+| noisy pairwise comparisons versus plurality, probability of correct selection | no direct precedent found |
+
+## Search scope and limits
+
+- Queries covered value of information, technology adoption with imperfect
+  information, project screening, test thresholds, expert aggregation, dependent
+  sources, correlated Condorcet voting, tournament selection, adjudication of
+  disagreements and decision-theoretic use of language-model judges.
+- Bibliographic data for the DOI-bearing additions were checked against
+  Crossref. Keisler, Vilkkumaa et al. and Smith and Winkler were also checked.
+  Sah and Stiglitz (journal data) and Raiffa and Schlaifer (book) were not
+  checked against Crossref.
+- **Reading status (2026-12-06).** Read in full or in the relevant parts: Ulu and
+  Smith 2009 (also confirms McCardle's adopt, reject or gather-information model
+  with thresholds) and the working-paper version of Sah and Stiglitz (abstract and
+  introduction: error-prone decision makers accept or reject projects; hierarchy
+  versus polyarchy aggregation). Read second-hand only: Keisler 2004, Vilkkumaa et
+  al. 2014 and Smith and Winkler 2006, through a student report that cites them
+  (value of information in portfolio selection studied mainly by simulation, with
+  analytic results for normal values and estimates; post-decision disappointment).
+  Abstract level only: Pauker and Kassirer, Clemen and Winkler, Blackwell. Not
+  read: Nitzan and Paroush, Howard, Raiffa and Schlaifer, McCardle in the original
+  (publisher pages block automated access; the Blackwell copy sat behind a bot
+  check). Read these with library access before submission.
+- "Not found" means not found by these searches, not proven absent. No
+  systematic database review (Scopus, Web of Science) was run.

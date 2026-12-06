@@ -1,5 +1,13 @@
 # OR-Select release notes
 
+## Decision-analytic reformulation (2026-12-06)
+
+- New problem-formulation section: answer selection as a Bayesian decision with a costly pairwise evaluator.
+- Vote-first and the posterior-odds gate restated as propositions applying value of information; novelty table.
+- Corrected: value-of-comparison statement of the gate; break-even interval `[1/2,1)` for mixed difficulty.
+- Notation: one meaning per symbol across main text, supplement and pipeline figure.
+- Decision-analysis literature added. Manuscript 35 pages, 50 references.
+
 ## Unreleased
 
 Statistical robustness pass (no change to the method or to any stored run).

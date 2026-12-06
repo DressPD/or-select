@@ -83,7 +83,9 @@ At `p=0.8`, break-even accuracy is `q*=0.8035152756999545`. The formula also
 quantifies gain, not just its sign. The single-`p` formula is a special case: the break-even is
 set by the distribution of answer profiles (number correct and the pattern of repeated wrong answers),
 holds for any dependence between candidates, and is bounded under arbitrary dependence between judge
-errors (`scripts/judge_profiles.py`, Propositions 4.1 to 4.4 of the paper). On the stored homogeneous
+errors (`scripts/judge_profiles.py`, Propositions 5.1 to 5.4 of the paper). The paper states the choice as a
+Bayesian decision with a costly evaluator; vote-first and the posterior-odds gate are applications of classical
+value of information (see the [novelty audit](novelty_audit.md)). On the stored homogeneous
 pools it is 0.60 (0.69 if wrong answers never repeated; at most 0.74 under any judge-error dependence).
 The single-attractor collision model remains the model behind the posterior-odds gate.
 
