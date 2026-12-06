@@ -94,8 +94,7 @@ is a judgement for the supervisor.
   fixed candidate pools; reports that combining answer frequency with the judge's
   evaluation raises accuracy. Closest to our audit design and to the "update the
   vote with the judge" idea. No analytic condition or accuracy model in the abstract.
-  **Cite it before submission** (the reference limit of Information Fusion is
-  already reached, so a swap is needed).
+  Now cited in the paper; two references were dropped to make room.
 - Hua et al., arXiv:2610.18583 (Oct 2026), pairwise-guided logit adjustment: adds
   pairwise comparisons between sampled reasoning paths to voting. No external judge.
 - Liu et al., arXiv:2501.13007, PairJudge RM: knockout-tournament selection that
@@ -123,13 +122,19 @@ Relevant results (abstracts read, full texts not):
 - **Agrawal et al., arXiv:2611.38395, "Verification Beats Voting, If the Verifier Is
   Stronger".** A zero-cost disagreement gate, then one verification call, then a
   deterministic acceptance rule; compares with self-consistency and universal
-  self-consistency. This is the practical analogue of vote-first selection. **The
-  paper's claim that vote-first judging is a design is not new; its optimality
-  and accuracy conditions are what we add.** Must be cited and discussed.
+  self-consistency. Read verbatim (first third of the text): the call is made only
+  when the samples disagree, "verification has nothing to arbitrate" otherwise, and a
+  verification call is preferred when the likelihood ratio exceeds the ratio of the
+  vote's odds, the same comparison of evidence as our gate. This is the practical
+  analogue of vote-first selection, and the gate condition is established. **Vote-first
+  judging as a design is not new; the optimality statement and the accuracy conditions
+  are what we add.** Now cited and discussed in the paper.
 - **Chen, arXiv:2606.27288, "When Does Combining Language Models Help? A
   Co-Failure Ceiling".** Any policy returning one member's answer has accuracy at
   most one minus the all-wrong rate; pairwise error correlation cannot identify it.
-  Matches our oracle headroom and answer-profile arguments. Cite.
+  Read verbatim: Proposition 1 states accuracy at most one minus the all-wrong rate
+  for any policy whose output is almost surely one member's answer. Matches our oracle
+  headroom. Now cited in the paper.
 - **Zhang et al., arXiv:2608.18795, "Decomposing Wrong-Consensus Agreement in LLM
   Self-Consistency".** Wrong answers agree as strongly as right ones; supports our
   repeated-wrong-answer parameter. Cite or mention.
