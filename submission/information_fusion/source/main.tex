@@ -47,6 +47,8 @@
 \input{Strong_data.tex}
 \input{Robust_data.tex}
 \input{Sequential_data.tex}
+\input{GateEstimation_data.tex}
+\input{Dependence_data.tex}
 
 \begin{document}
 
@@ -722,7 +724,10 @@ posterior formula and the dominance claims were also checked by exhaustive enume
 Online Supplement Table~\ref{S-tab:bayes-thr} gives the threshold~\eqref{eq:margin-threshold} for the collision rates measured on the stored runs
 ($\hat p\approx0.83$, $\hat s\approx0.5$): a judge of accuracy $0.9$ should still act only on exact ties, and one of accuracy
 $0.95$ on margins of one vote. This explains why ties are the decisive cases and why their rarity limits the gain of any judge
-short of near perfection.
+short of near perfection. In the homogeneous pools, sampling error in the estimated $p$ and $s$ costs little: at $q=0.95$ the 95th percentile of the
+accuracy lost over bootstrap resamples is \GeHomPnfNineFive{} points against a gain of \GeHomGainNineFive{}. Overstating the judge is the
+costly error: at the homogeneous point estimates, overstating $q=0.9$ by $0.05$ loses \GeOverQNine{} points, more than the gate gains
+(Online Supplement Section~\ref{S-sec:gate-est}), so $q$ should be estimated conservatively.
 
 The sequential version, with repeated independent comparisons at a cost $c$ each, is solved exactly by dynamic programming in
 Online Supplement Section~\ref{S-sec:bayes-proofs}. Its gains are an upper bound, because a deterministic judge repeated on the
@@ -1033,7 +1038,9 @@ stored judgments is \RobMixQ\% ($[\RobMixQLo,\RobMixQHi]$; \MixPooledQ\% on the 
 result is what the model predicts. In the six-candidate heterogeneous pools the break-even is \RobQProfHet{}
 ($[\RobQProfHetLo,\RobQProfHetHi]$, independent comparisons) and the judge's binary accuracy on the \RobMixPairsHet{} mixed pairs of
 \RobMixProblemsHet{} problems is \RobMixQHet\% ($[\RobMixQHetLo,\RobMixQHetHi]$), below it, so the model also predicts the loss
-observed there. The worst case over dependent judge errors is proved for three candidates only.
+observed there. The worst case over every dependence between judge errors, by linear programming (Online Supplement
+Section~\ref{S-sec:dep-n}), is \DepHetWorst{} ($[\DepHetWorstLo,\DepHetWorstHi]$) for six candidates, so on these pools the guarantee without
+independence is far weaker than for three candidates.
 
 \begin{table}[htbp]
 \centering
@@ -1199,7 +1206,7 @@ and retry protocols of Section~\ref{sec:experiments}. The homogeneous break-even
 size, because the composite selector adds a cost term and soft scores. The theory assumes
 conditionally independent comparisons with one judge accuracy; the thresholds hold for any dependence between candidates and any pattern of wrong answers (Propositions~\ref{prop:dist-free}
 and \ref{prop:profile}), and for dependent judge errors through the worst-case bound of Proposition~\ref{prop:robust}
-($N=3$), while vote-first optimality (Proposition~\ref{thm:hybrid}) needs exchangeable and the gate (Proposition~\ref{thm:bayes-gate})
+($N=3$, and by linear programming for $N\le6$), while vote-first optimality (Proposition~\ref{thm:hybrid}) needs exchangeable and the gate (Proposition~\ref{thm:bayes-gate})
 independent candidates; the collision model does not model general correlated errors.
 
 \section{Conclusion}
