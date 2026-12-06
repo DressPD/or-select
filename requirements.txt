@@ -4,3 +4,4 @@ ortools
 numpy
 openai
 google-genai
+scipy  # only scripts/judge_dependence.py

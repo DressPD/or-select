@@ -394,6 +394,95 @@ decision: $N-1$ of the pairs for $N=3,4$ over the grid $p\in\{0.3,0.5,0.7\}$, $q
 about five of ten for $N=5$ at $p=0.5$, $q=0.8$, adaptively. And the fee at
 which vote-first stops paying falls with $N$, because it judges every pair.
 
+\section{Dependence between judge comparisons for more than three candidates}
+\label{sec:dep-n}
+
+Proposition~\ref{M-prop:robust} gives the exact range of Copeland's accuracy over every joint law of the three comparisons of a
+three-candidate problem. For $N$ candidates the same range is a linear program. Given that $k$ candidates are correct, the joint law
+of the $\binom N2$ comparison outcomes is a probability vector over $2^{\binom N2}$ outcome vectors, its marginals are fixed ($q$ on a
+mixed pair, $\tfrac12$ on every other pair) and Copeland's accuracy is linear in it, so its minimum and maximum over all joint laws
+are two linear programs (64, 1{,}024 and 32{,}768 variables for $N=4,5,6$). The code is \texttt{scripts/judge\_dependence.py}; for
+$N=3$ it reproduces $[2q-1,q]$ and $[q,1]$ exactly (checked in \texttt{tests/test\_judge\_dependence.py}). The minimum is nondecreasing
+in $q$: from a coupling at $q$, flip each wrong-winner mixed outcome to the correct winner with probability $(q'-q)/(1-q)$, which
+gives marginals $q'$ and, by Lemma~\ref{lem:monotone}, cannot lower the accuracy. The worst-case break-even is therefore the root of
+the profile average of $a_{\min}(N,k,q)-\nu_r$ and is found by bisection; $a_{\min}$ is piecewise linear in $q$ (the marginals enter
+the program through its right-hand side) and is evaluated on a grid of $q$ (101 points for $N=3$, 51 for $N=6$) with linear
+interpolation, whose error is checked in the tests.
+
+\begin{table}[htbp]
+\centering
+\caption{Copeland's accuracy at $q=0.8$ with $k$ of $N$ candidates correct: independent comparisons, and the minimum and maximum over
+every dependence between the comparisons.}
+\label{tab:dep-n}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & $k$ & Independent & Minimum & Maximum \\
+\midrule
+\DepRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the homogeneous three-candidate pools the program returns the worst-case break-even \DepHomWorst{}, equal to the closed form of
+Proposition~\ref{M-prop:robust}. On the six-candidate heterogeneous pools the independent break-even is \DepHetInd{}, the worst case
+over every dependence is \DepHetWorst{} (95\% problem-cluster bootstrap interval $[\DepHetWorstLo,\DepHetWorstHi]$, 400 resamples) and the
+best case is one half. The ranges in Table~\ref{tab:dep-n} widen quickly with $N$: with one correct candidate among six and $q=0.8$,
+an adversarial dependence structure can make the tournament always wrong, and with two correct candidates it can keep the accuracy at
+$0.2$. The independence assumption is therefore far more consequential for larger pools than for three candidates. The worst case is a
+bound over all dependences, not an estimate: realistic dependence lies between the two ends, and the measured binary accuracy of the
+judge on the heterogeneous pools is below even the independent break-even.
+
+\section{Estimation error of the gate's parameters}
+\label{sec:gate-est}
+
+The gate of Proposition~\ref{M-thm:bayes-gate} needs the candidate accuracy $p$, the collision share $s$ and the judge accuracy
+$q$. This section measures how estimation error in them affects it. As in the main text, $p$ is one minus the share of wrong
+candidates among the valid candidates and $s$ is the share of wrong candidates that repeat another wrong answer, estimated on the
+problems with stored judgments (\GeHomN{} homogeneous problems with $N=3$ and \GeHetN{} heterogeneous with $N=6$; unextractable
+answers are excluded). Intervals are 95\% percentile intervals of 1{,}000 problem-cluster bootstrap resamples, with MMLU-Pro
+resampled in its blocks of five. The regret of a parameter vector is the exact accuracy lost when the gate decides with that vector
+although the pool follows the model at the point estimates, computed by enumerating the model; assumed parameters are kept in
+$[0.02,0.98]$. The code is \texttt{scripts/gate\_estimation.py}.
+
+\paragraph{Sampling error}
+Homogeneous pools: $\hat p=\GeHomP$ ($[\GeHomPLo,\GeHomPHi]$), $\hat s=\GeHomS$ ($[\GeHomSLo,\GeHomSHi]$). Heterogeneous pools:
+$\hat p=\GeHetP$ ($[\GeHetPLo,\GeHetPHi]$), $\hat s=\GeHetS$ ($[\GeHetSLo,\GeHetSHi]$). The margin threshold of
+Equation~\eqref{M-eq:margin-threshold} at $q=0.9$ is \GeHomThrNine{} ($[\GeHomThrNineLo,\GeHomThrNineHi]$) for homogeneous and
+\GeHetThrNine{} ($[\GeHetThrNineLo,\GeHetThrNineHi]$) for heterogeneous pools, and at $q=0.95$ it is \GeHomThrNineFive{}
+($[\GeHomThrNineFiveLo,\GeHomThrNineFiveHi]$) and \GeHetThrNineFive{} ($[\GeHetThrNineFiveLo,\GeHetThrNineFiveHi]$). A vote margin is
+an integer, so a threshold below one means acting on exact ties only; the homogeneous interval at $q=0.9$ contains one, so sampling
+error alone does not settle whether to act on margins of one vote.
+
+\paragraph{Regret from sampling error}
+Using bootstrap estimates instead of the point estimates, the gate's mean regret is \GeHomMeanNine{} points at $q=0.9$ and
+\GeHomMeanNineFive{} at $q=0.95$ in homogeneous pools (95th percentile \GeHomPnfNine{} and \GeHomPnfNineFive{}) and at most
+\GeHetPnfNineFive{} points in heterogeneous pools, against gains over plurality of \GeHomGainNine{} and \GeHomGainNineFive{}
+(homogeneous) and \GeHetGainNine{} and \GeHetGainNineFive{} points (heterogeneous). In \GeHomBelowNine\% of resamples at $q=0.9$ the
+gate falls below plurality (none at $q=0.95$ or in heterogeneous pools). Sampling error in $p$ and $s$ is therefore small
+relative to the gain.
+
+\begin{table}[htbp]
+\centering
+\caption{Regret in points of a gate that misjudges one parameter by the stated error, all others correct ($N=3$ at the homogeneous
+point estimates). Columns: error of $-2$, $-1$, $+1$, $+2$ steps.}
+\label{tab:gate-est}
+\small
+\begin{tabular}{rlrrrr}
+\toprule
+$q$ & Parameter & $-2$ & $-1$ & $+1$ & $+2$ \\
+\midrule
+\GeRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Misjudging the judge}
+The costly error is overstating $q$. At $q=0.9$ a gate that assumes $q+0.05$ overrules votes of margin one that it should keep and
+loses \GeOverQNine{} points, more than its whole gain of \GeHomGainNine{}, so it falls below plurality; at $q=0.95$ the same
+overstatement is harmless and an understatement gives up part of the gain (Table~\ref{tab:gate-est}). The estimate of $q$ should
+therefore be a conservative one, such as a lower confidence bound on the binary accuracy of the judge on mixed pairs.
+
 \section{Additional selectors}
 \label{sec:baselines}
 

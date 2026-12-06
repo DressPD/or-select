@@ -1,5 +1,12 @@
 # OR-Select release notes
 
+## Referee points (2026-12-06)
+
+- Worst case over dependent judge comparisons for more than three candidates, by linear programming (`scripts/judge_dependence.py`;
+  reproduces the three-candidate closed forms exactly); worst-case break-even for the six-candidate pools.
+- Estimation error of the gate's p and s (`scripts/gate_estimation.py`): bootstrap intervals, margin-threshold intervals and the
+  accuracy lost by a gate that uses estimated or misjudged parameters.
+
 ## Revision preparation (2026-12-06)
 
 - Break-even from answer profiles now also for the six-candidate heterogeneous pools (0.626); the judge's binary mixed-pair

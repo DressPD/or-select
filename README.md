@@ -69,6 +69,8 @@ tests/        unittest suite
 | `judge_threshold_theory.py`, `judge_threshold_general.py`, `judge_threshold_extensions.py`, `judge_threshold_empirical.py` | Binary threshold theory and separate empirical soft-score/collision diagnostics |
 | `stat_robustness.py`, `judge_profiles.py` | Paired intervals, power, Holm, answer-profile break-even (three and six candidates), judge-dependence bounds (writes `Robust_data.tex`) |
 | `sequential_cost.py` | Exact dynamic program for buying comparisons at a fee (writes `Sequential_data.tex`) |
+| `judge_dependence.py` | Worst and best case of Copeland's accuracy over every dependence between judge comparisons, N up to 6, by linear programming (needs scipy; writes `Dependence_data.tex`) |
+| `gate_estimation.py` | Sampling error of the gate's p and s and the regret of misjudged parameters (writes `GateEstimation_data.tex`) |
 | `create_manuscript_tables.py`, `rewardbench_bias_check.py` | Worked example; RewardBench length diagnostic |
 | `ablation_consistency.py`, `ablation_permutation.py`, `compare_baselines.py` | Pilot-run ablations and baseline comparison on `outputs/runs/` |
 
@@ -99,6 +101,8 @@ python3 scripts/judge_threshold_extensions.py
 python3 scripts/judge_threshold_empirical.py
 python3 scripts/stat_robustness.py   # intervals, power, Holm, heterogeneity, plug-in break-even
 python3 scripts/sequential_cost.py   # optimal sequential buying of comparisons at a fee
+python3 scripts/judge_dependence.py  # worst case over dependent judge comparisons, N up to 6 (scipy)
+python3 scripts/gate_estimation.py   # estimation error of the gate parameters
 python3 scripts/create_manuscript_tables.py
 ```
 
